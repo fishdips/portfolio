@@ -178,7 +178,7 @@ export function ProjectsScene({ projects }: { projects: Project[] }) {
               <div>
                 <p className="label">
                   {active.kind}
-                  {active.role ? ` · ${active.role}` : ""}
+                  {` · ${active.role}`}
                 </p>
                 <h3 id="project-title" className="display mt-3 text-4xl font-bold">
                   {active.name}
@@ -201,6 +201,16 @@ export function ProjectsScene({ projects }: { projects: Project[] }) {
             <div className="mt-6 rounded-lg bg-paper p-5">
               <ProjectVisual kind={active.visual} />
             </div>
+            <h4 className="label mt-7">About the project</h4>
+            <div className="mt-3 grid gap-3 leading-relaxed">
+              {active.about.map((paragraph) => (
+                <p key={paragraph}>{paragraph}</p>
+              ))}
+            </div>
+            <h4 className="label mt-7">My role</h4>
+            <p className="mt-3 leading-relaxed">
+              <span className="font-semibold">{active.role}.</span> {active.myRole}
+            </p>
             <h4 className="label mt-7">What I did</h4>
             <ul className="mt-3 grid gap-2.5">
               {active.points.map((point) => (
