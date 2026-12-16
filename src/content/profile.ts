@@ -141,7 +141,7 @@ export const skillGroups: SkillGroup[] = [
   {
     id: "frameworks",
     label: "Frameworks & platforms",
-    items: ["Spring Boot", "React", "REST APIs", "ServiceNow", "Qt 6 / QML", "PostgreSQL", "MySQL", "Supabase"],
+    items: ["Spring Boot", "React", "REST APIs", "ServiceNow", "PostgreSQL", "MySQL", "Supabase"],
   },
   {
     id: "cloud",
