@@ -69,8 +69,8 @@ export const projects: Project[] = [
     slug: "vaulttech",
     name: "VaultTech",
     fullName: "Multi-Platform Credential Management System",
-    kind: "Full-stack project",
-    role: "Backend developer and system designer",
+    kind: "Solo full-stack project",
+    role: "Solo project",
     stack: ["Spring Boot", "React", "Kotlin", "PostgreSQL"],
     summary:
       "One credential vault, three clients' worth of work: a single backend serving both a web app and an Android app.",
@@ -79,9 +79,9 @@ export const projects: Project[] = [
       "It is built in three layers that share one database: a Spring Boot backend, a React web client and a Kotlin Android app, all backed by Supabase PostgreSQL. Both clients talk to the same API, so the rules live in one place.",
     ],
     myRole:
-      "I built the Spring Boot backend that serves both clients, designed the system's architecture, activity and use-case diagrams, and presented the full technical design.",
+      "I built all of it on my own: the Spring Boot backend, the React web client, the Kotlin Android app and the database, plus the architecture, activity and use-case diagrams and the technical presentation.",
     points: [
-      "Built one Spring Boot backend serving both a React web client and a Kotlin Android app.",
+      "Built all three layers myself: one Spring Boot backend serving both a React web client and a Kotlin Android app.",
       "All three layers share a Supabase PostgreSQL database.",
       "Designed the architecture, activity and use-case diagrams, and presented the full technical design.",
     ],
@@ -125,7 +125,7 @@ export const projects: Project[] = [
       "The app servers run in private subnets that the internet can't reach directly. A load balancer spreads traffic across them, Auto Scaling adds or removes servers as demand changes, and the data lives in an Amazon RDS for MySQL database.",
     ],
     myRole:
-      "I set up the network, the load balancer, the Auto Scaling group and the RDS database, and moved the database credentials into Secrets Manager so they never sit in the code.",
+      "I did the whole lab on my own: I set up the network, the load balancer, the Auto Scaling group and the RDS database, and moved the database credentials into Secrets Manager so they never sit in the code.",
     points: [
       "Deployed a PHP web app in private subnets behind a load balancer with Auto Scaling.",
       "Connected it to an RDS MySQL database.",
@@ -138,7 +138,7 @@ export const projects: Project[] = [
     name: "Gym Management",
     fullName: "Gym Management ServiceNow Application",
     kind: "Team project",
-    role: "Developer in a team",
+    role: "Team developer",
     stack: ["ServiceNow (Zurich)", "JavaScript"],
     summary: "Workout plans and payments for a gym, with a manager signing off on every transaction.",
     about: [
