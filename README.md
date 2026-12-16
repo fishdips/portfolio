@@ -1,6 +1,8 @@
 # Jay-Z Olimba · Portfolio
 
 My personal portfolio: projects, skills, certifications and a contact form.
+Live at **https://jay-z-olimba.vercel.app**.
+
 Built with Next.js 16 (App Router), TypeScript and Tailwind CSS 4, hosted on Vercel.
 
 ## Run it locally

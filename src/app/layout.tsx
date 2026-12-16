@@ -9,10 +9,14 @@ const jetbrains = JetBrains_Mono({ variable: "--font-jetbrains", subsets: ["lati
 
 const description = `${profile.name}: final-year IT student building Java, Spring Boot, React and ServiceNow apps, with QA and AWS experience.`;
 
+const siteUrl = "https://jay-z-olimba.vercel.app";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: `${profile.shortName} · Developer & QA`,
   description,
-  openGraph: { title: `${profile.shortName} · Developer & QA`, description, type: "website" },
+  alternates: { canonical: "/" },
+  openGraph: { title: `${profile.shortName} · Developer & QA`, description, type: "website", url: "/" },
   // Don't let browsers turn numbers into phone links.
   formatDetection: { telephone: false, email: false, address: false },
 };
