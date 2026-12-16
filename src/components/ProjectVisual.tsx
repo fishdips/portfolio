@@ -55,28 +55,6 @@ function Layers() {
   );
 }
 
-function Aws() {
-  return (
-    <div className="grid gap-2">
-      <span className={box}>Load balancer</span>
-      <Arrow />
-      <div className="rounded-md border border-dashed border-muted p-2">
-        <span className="font-mono text-[10px] text-muted">private subnets · auto scaling</span>
-        <div className="mt-1.5 grid grid-cols-3 gap-1.5">
-          <span className={box}>PHP</span>
-          <span className={box}>PHP</span>
-          <span className={`${box} border-dashed text-muted`}>+</span>
-        </div>
-      </div>
-      <Arrow />
-      <div className="grid grid-cols-[1fr_auto] gap-2">
-        <span className={box}>RDS MySQL</span>
-        <span className={`${box} bg-pass-soft`}>Secrets Manager</span>
-      </div>
-    </div>
-  );
-}
-
 // discbar: the cover spins as a picture disc. It turns only while the card is
 // hovered (33⅓ rpm, CSS in globals.css), never on its own.
 const BARS = [5, 9, 14, 10, 17, 22, 15, 11, 19, 24, 18, 12, 8, 14, 20, 16, 10, 7, 12, 9, 6, 11, 8, 5];
@@ -140,7 +118,6 @@ function Arrow() {
 const visuals: Record<Kind, () => React.JSX.Element> = {
   "test-run": TestRun,
   layers: Layers,
-  aws: Aws,
   disc: Disc,
   tables: Tables,
 };

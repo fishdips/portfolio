@@ -20,7 +20,7 @@ export const profile = {
   },
 } as const;
 
-export type ProjectVisual = "test-run" | "layers" | "disc" | "aws" | "tables";
+export type ProjectVisual = "test-run" | "layers" | "disc" | "tables";
 
 export type Project = {
   slug: string;
@@ -110,28 +110,6 @@ export const projects: Project[] = [
       "Fixed a bug where QML objects reached C++ as QJSValue and every play request was sent without its body.",
     ],
     visual: "disc",
-  },
-  {
-    slug: "aws-capstone",
-    name: "AWS Cloud Architecting",
-    fullName: "AWS Cloud Architecting Capstone Lab",
-    kind: "Cloud lab",
-    role: "Individual lab",
-    stack: ["RDS", "Load Balancer", "Auto Scaling", "Secrets Manager"],
-    summary:
-      "A PHP web app deployed the way production apps should be: private, scaled and without hard-coded secrets.",
-    about: [
-      "The capstone lab of the AWS Academy Cloud Architecting course: take a simple PHP web app and deploy it on AWS the way a production system should run.",
-      "The app servers run in private subnets that the internet can't reach directly. A load balancer spreads traffic across them, Auto Scaling adds or removes servers as demand changes, and the data lives in an Amazon RDS for MySQL database.",
-    ],
-    myRole:
-      "I did the whole lab on my own: I set up the network, the load balancer, the Auto Scaling group and the RDS database, and moved the database credentials into Secrets Manager so they never sit in the code.",
-    points: [
-      "Deployed a PHP web app in private subnets behind a load balancer with Auto Scaling.",
-      "Connected it to an RDS MySQL database.",
-      "Kept the database credentials in Secrets Manager instead of in the code.",
-    ],
-    visual: "aws",
   },
   {
     slug: "gym-management",
