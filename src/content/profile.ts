@@ -46,7 +46,7 @@ export const projects: Project[] = [
     fullName: "Accreditation Evidence Repository & Coordination System",
     kind: "Capstone",
     role: "Lead Developer and Software QA",
-    stack: ["React 19", "Spring Boot 3.2", "Java 17", "Supabase", "Brevo", "Render"],
+    stack: ["React 19", "Spring Boot 3.2", "Java 17", "Supabase", "Render"],
     summary:
       "A cloud-hosted platform that centralizes CIT-U's accreditation evidence under AACCUP and PACUCOA standards.",
     about: [
@@ -55,13 +55,13 @@ export const projects: Project[] = [
       "External accreditors get view-only access that expires on its own. Five roles (System Administrator, Chairperson, Department Staff, Institutional Staff and Accreditor) each see only what they are allowed to, and a dashboard shows totals, missing details and access that is about to expire.",
     ],
     myRole:
-      "I led the development of the system: I built the React frontend and the Spring Boot REST API, including sign-in and role-based access. As the team's software QA, I wrote the test cases for the Reference Evidence module and ran about half of the team's 162 test cases.",
+      "I designed the wireframes and built the MVP that the rest of the system grew from: the first React frontend and Spring Boot REST API, with sign-in, user roles and user management. I also set up the database and file storage on Supabase. As the team's software QA, I wrote the test cases for the Reference Evidence module and ran about half of the team's 162 test cases.",
     points: [
-      "Built the React 19 frontend and a Spring Boot 3.2 (Java 17) REST API with JWT role-based login.",
-      "Integrated Supabase (PostgreSQL and file storage), Brevo for email and Render for hosting.",
+      "Designed the system's wireframes, then turned them into an interactive process-flow visualization of its workflows.",
+      "Built the MVP the team developed further: a React 19 frontend and a Spring Boot 3.2 (Java 17) REST API with JWT role-based login.",
+      "Set up the PostgreSQL database and file storage on Supabase, and prepared the backend for hosting on Render.",
       "Ran about half of the team's 162 test cases: 153 passed in round one, and all 162 after retesting.",
       "Validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
-      "Turned the wireframe source into an interactive process-flow visualization of the platform's workflows.",
     ],
     visual: "test-run",
   },
