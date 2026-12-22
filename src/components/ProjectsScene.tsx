@@ -1,179 +1,195 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import type { Project } from "@/content/profile";
-import { canMorph, morph, reducedMotion, scene } from "@/lib/motion";
+import { DotField, loop } from "@/lib/dots/field";
+import { BOX, place, type Motion, type ShapeName } from "@/lib/dots/shapes";
+import { DotFigure } from "./DotFigure";
 import { ProjectVisual } from "./ProjectVisual";
 
+const motionQuery = "(prefers-reduced-motion: reduce)";
+const watchMotion = (changed: () => void) => {
+  const query = matchMedia(motionQuery);
+  query.addEventListener("change", changed);
+  return () => query.removeEventListener("change", changed);
+};
+
 /**
- * Signature moment: scrolling down moves the row of projects across the
- * screen (ui-motion "sideways"). Each card opens a detail dialog that grows
- * out of it ("shared"). With reduced motion or no JavaScript, it is a plain
- * row you swipe sideways.
+ * Signature moment: the hero's 162 test-case dots rearrange into a picture of
+ * each project as you scroll. The text is an ordinary list in normal page flow;
+ * only the dots stay pinned beside it. With reduced motion or no JavaScript,
+ * every project shows its finished picture instead.
  */
 export function ProjectsScene({ projects }: { projects: Project[] }) {
-  const sectionRef = useRef<HTMLElement>(null);
-  const rowRef = useRef<HTMLDivElement>(null);
-  const countRef = useRef<HTMLSpanElement>(null);
+  const listRef = useRef<HTMLOListElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [active, setActive] = useState<Project | null>(null);
-  const [live, setLive] = useState(false);
+  // Server and first render: false, so the plain version is what's in the HTML.
+  const live = useSyncExternalStore(
+    watchMotion,
+    () => !matchMedia(motionQuery).matches,
+    () => false,
+  );
 
   useEffect(() => {
-    const section = sectionRef.current;
-    const row = rowRef.current;
-    if (!section || !row || reducedMotion()) return;
+    const canvas = canvasRef.current;
+    const list = listRef.current;
+    if (!live || !canvas || !list) return;
 
-    // The scene is as tall as one screen plus the row's extra width, so the
-    // row moves at the same speed as the hand scrolls.
-    const fit = () => {
-      const pin = section.querySelector<HTMLElement>(".m-pin");
-      const extra = Math.max(0, row.offsetWidth - (pin?.clientWidth ?? innerWidth));
-      section.style.setProperty("--m-length", `${Math.round(innerHeight + extra)}px`);
-    };
-    setLive(true);
-    fit();
-    const resize = new ResizeObserver(fit);
-    resize.observe(row);
-    addEventListener("resize", fit);
+    const field = new DotField(canvas, BOX);
+    const items = [...list.children] as HTMLElement[];
+    const motion: Motion = { p: 0, turn: 0, force: 0 };
+    let shape: ShapeName = "grid";
+    let goal = 0; // where `p` is heading
+    let spin = 0; // record speed, radians per second
+    let lastY = scrollY;
 
-    const total = projects.length;
-    const stop = scene(section, (p) => {
-      if (countRef.current) {
-        const n = Math.min(total, Math.floor(p * total) + 1);
-        countRef.current.textContent = `${String(n).padStart(2, "0")} / ${String(total).padStart(2, "0")}`;
+    // Which project is in the middle of the screen, and how far through it are we?
+    const measure = () => {
+      const middle = innerHeight / 2;
+      let next: ShapeName = "grid";
+      goal = 0;
+      items.forEach((item, i) => {
+        const { top, height } = item.getBoundingClientRect();
+        const t = (middle - top) / height;
+        if (t < 0) return;
+        next = projects[i].shape;
+        // The picture is finished by the time its text reaches the middle.
+        goal = Math.min(Math.max((t - 0.03) / 0.4, 0), 1);
+      });
+      if (next !== shape) {
+        shape = next;
+        motion.p = goal;
+        // Sweep across like a display refreshing, instead of all at once.
+        field.retarget((i) => ((i % 144) / 144) * 0.22);
       }
-    });
-    return () => {
-      stop();
-      resize.disconnect();
-      removeEventListener("resize", fit);
     };
-  }, [projects.length]);
 
-  // Keyboard users: when a card gets focus, scroll the page so that card is
-  // on screen, instead of focusing something hidden off to the side.
-  const reveal = (card: HTMLElement) => {
-    const section = sectionRef.current;
-    const row = rowRef.current;
-    if (!live || !section || !row) return;
-    const pinWidth = row.parentElement?.clientWidth ?? innerWidth;
-    const span = row.offsetWidth - pinWidth;
-    if (span <= 0) return;
-    const p = Math.min(Math.max((card.offsetLeft + card.offsetWidth / 2 - pinWidth / 2) / span, 0), 1);
-    const travel = section.offsetHeight - innerHeight;
-    const top = section.getBoundingClientRect().top + scrollY + p * travel;
-    if (Math.abs(top - scrollY) > 4) scrollTo({ top, behavior: "instant" });
-  };
+    const run = loop((dt) => {
+      motion.p += (goal - motion.p) * (1 - Math.exp(-dt * 12));
+      if (Math.abs(goal - motion.p) < 0.001) motion.p = goal;
+      // The record coasts to a stop after you stop scrolling.
+      motion.turn += spin * dt;
+      spin *= Math.exp(-dt * 1.7);
+      if (Math.abs(spin) < 0.03) spin = 0;
+      const force = Math.min(Math.abs(spin) / 9, 1);
+      motion.force += (force - motion.force) * (1 - Math.exp(-dt * 8));
+      const moving = field.step(dt, (i) => place(shape, i, motion));
+      field.draw();
+      return moving || motion.p !== goal || (shape === "record" && spin !== 0);
+    });
 
-  const open = (project: Project, surface: HTMLElement) => {
-    const dialog = dialogRef.current;
-    if (!dialog) return;
-    if (canMorph()) dialog.dataset.morph = "";
-    morph(
-      surface,
-      () => {
-        flushSync(() => setActive(project));
-        dialog.showModal();
-        // Start keyboard focus on the close button (React's autoFocus runs before the dialog opens).
-        dialog.querySelector<HTMLButtonElement>("[data-close]")?.focus();
-      },
-      () => dialog.querySelector<HTMLElement>("[data-shared]"),
-    ).finally(() => delete dialog.dataset.morph);
-  };
+    const scrolled = () => {
+      const moved = scrollY - lastY;
+      lastY = scrollY;
+      measure();
+      // Scrolling is the hand on the record: down plays it forward, up scratches it back.
+      if (shape === "record") spin = Math.min(Math.max(spin + moved * 0.035, -14), 14);
+      else spin = 0;
+      if (near) run.wake();
+    };
 
-  const close = () => {
-    const dialog = dialogRef.current;
-    if (!dialog?.open) return;
-    const panel = dialog.querySelector<HTMLElement>("[data-shared]");
-    const card = active && document.getElementById(`card-${active.slug}`);
-    if (!panel || !card || !canMorph()) return dialog.close();
-    dialog.dataset.morph = "";
-    morph(
-      panel,
-      () => dialog.close(),
-      () => card,
-    ).finally(() => delete dialog.dataset.morph);
+    let near = false;
+    const watch = new IntersectionObserver(([entry]) => {
+      near = entry.isIntersecting;
+      if (near) scrolled();
+      else run.stop();
+    });
+    watch.observe(list);
+    addEventListener("scroll", scrolled, { passive: true });
+    const resize = new ResizeObserver(scrolled);
+    resize.observe(canvas);
+
+    return () => {
+      run.stop();
+      watch.disconnect();
+      resize.disconnect();
+      removeEventListener("scroll", scrolled);
+    };
+  }, [live, projects]);
+
+  const open = (project: Project) => {
+    // Render first, so the close button exists and can take focus. Left alone,
+    // the browser would focus the scrolling panel instead.
+    flushSync(() => setActive(project));
+    dialogRef.current?.showModal();
+    dialogRef.current?.querySelector<HTMLButtonElement>("[data-close]")?.focus();
   };
+  const close = () => dialogRef.current?.close();
 
   return (
-    <section
-      id="work"
-      ref={sectionRef}
-      aria-labelledby="work-title"
-      className={`m-scene m-sideways border-t border-line ${live ? "is-live" : ""}`}
-    >
-      <div className="m-pin pt-16">
-        <div className="mx-auto mb-6 flex w-full max-w-6xl items-end justify-between gap-6 px-[6vw] sm:mb-8 lg:px-6">
-          <div>
-            <p className="label">Selected work</p>
-            <h2 id="work-title" className="display mt-3 text-3xl font-bold sm:text-5xl">
-              From capstone to my own desktop.
-            </h2>
-          </div>
-          <span ref={countRef} aria-hidden="true" className="label hidden shrink-0 tabular-nums sm:block">
-            {live ? `01 / ${String(projects.length).padStart(2, "0")}` : ""}
-          </span>
-        </div>
+    <section id="work" aria-labelledby="work-title" className="border-t border-line">
+      <div className="mx-auto max-w-6xl px-6 pt-24">
+        <p className="label">Selected work</p>
+        <h2 id="work-title" className="display mt-3 max-w-3xl text-4xl font-bold sm:text-5xl">
+          From capstone to my own desktop.
+        </h2>
+        <nav aria-label="Projects" className="mt-6">
+          <ul className="flex flex-wrap gap-x-5 gap-y-1 font-mono text-sm">
+            {projects.map((project) => (
+              <li key={project.slug}>
+                <a href={`#${project.slug}`} className="inline-block py-1.5 text-muted hover:text-pass">
+                  {project.name}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      </div>
 
-        <div ref={rowRef} className="m-sideways-row" role="list" aria-label="Projects">
-          {projects.map((project) => (
-            <div key={project.slug} role="listitem" className="w-[min(82vw,400px)] flex-none">
-              <button
-                type="button"
-                className="m-card m-press block h-full w-full text-left"
-                aria-haspopup="dialog"
-                onFocus={(e) => reveal(e.currentTarget)}
-                onClick={(e) => open(project, e.currentTarget.querySelector<HTMLElement>(".m-card-surface")!)}
-              >
-                <div
-                  id={`card-${project.slug}`}
-                  className="m-card-surface flex h-full flex-col gap-5 rounded-xl border border-line bg-card p-5 sm:p-6"
-                >
-                  <div>
-                    <p className="label">{project.kind}</p>
-                    <h3 className="mt-2 text-2xl font-bold tracking-tight">{project.name}</h3>
-                    <p className="mt-2 text-sm leading-relaxed text-muted">{project.summary}</p>
-                  </div>
-                  <div className="card-visual rounded-lg bg-paper p-4">
-                    <ProjectVisual kind={project.visual} />
-                  </div>
-                  <ul className="flex flex-wrap gap-1.5" aria-label="Built with">
-                    {project.stack.map((s) => (
-                      <li key={s} className="rounded-full border border-line px-2.5 py-1 font-mono text-[11px]">
-                        {s}
-                      </li>
-                    ))}
-                  </ul>
-                  <span className="mt-auto text-sm font-semibold text-pass">
-                    Read more<span aria-hidden="true"> →</span>
-                  </span>
-                </div>
-              </button>
+      <div className="relative mx-auto max-w-6xl px-6">
+        {live && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-10 lg:px-6">
+            <div className="dot-stage sticky top-16 grid place-items-center">
+              <canvas ref={canvasRef} className="size-full" />
             </div>
+          </div>
+        )}
+
+        <ol ref={listRef}>
+          {projects.map((project) => (
+            <li key={project.slug} id={project.slug} className="project-step">
+              <div className="project-figure grid place-items-center">
+                <DotFigure shape={project.shape} className={`size-full ${live ? "invisible" : ""}`} />
+              </div>
+              <div className="py-10 lg:py-0">
+                <p className="label">{project.kind}</p>
+                <h3 className="display mt-3 text-4xl font-bold sm:text-5xl">{project.name}</h3>
+                <p className="mt-5 max-w-md text-lg leading-relaxed text-muted">{project.summary}</p>
+                <p className="mt-5 text-sm font-semibold">{project.role}</p>
+                <ul className="mt-4 flex max-w-md flex-wrap gap-1.5" aria-label="Built with">
+                  {project.stack.map((s) => (
+                    <li key={s} className="rounded-full border border-line px-2.5 py-1 font-mono text-xs">
+                      {s}
+                    </li>
+                  ))}
+                </ul>
+                <button
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => open(project)}
+                  className="m-press project-more mt-8 rounded-full border border-ink px-5 py-2.5 text-sm font-semibold hover:bg-ink hover:text-paper"
+                >
+                  Read more<span className="sr-only"> about {project.name}</span>
+                </button>
+              </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
 
       <dialog
         ref={dialogRef}
         aria-labelledby="project-title"
-        className="m-dialog m-auto w-[min(92vw,640px)] max-h-[88dvh] rounded-xl bg-transparent p-0 text-ink backdrop:backdrop-blur-[2px]"
-        onCancel={(e) => {
-          e.preventDefault();
-          close();
-        }}
+        className="m-dialog m-auto w-[min(92vw,640px)] max-h-[88dvh] rounded-xl bg-transparent p-0 text-ink"
         onClick={(e) => {
           if (e.target === e.currentTarget) close();
         }}
-        onClose={() => setActive(null)}
       >
         {active && (
-          <article
-            data-shared
-            className="max-h-[88dvh] overflow-y-auto rounded-xl border border-line bg-card p-6 sm:p-8"
-          >
+          <article className="max-h-[88dvh] overflow-y-auto rounded-xl border border-line bg-card p-6 sm:p-8">
             <div className="flex items-start justify-between gap-4">
               <div>
                 <p className="label">
@@ -215,7 +231,7 @@ export function ProjectsScene({ projects }: { projects: Project[] }) {
             <ul className="mt-3 grid gap-2.5">
               {active.points.map((point) => (
                 <li key={point} className="grid grid-cols-[1rem_1fr] gap-2 leading-relaxed">
-                  <span aria-hidden="true" className="mt-2.5 h-px w-3 bg-pass" />
+                  <span aria-hidden="true" className="mt-2.5 size-1.5 rounded-full bg-pass" />
                   {point}
                 </li>
               ))}

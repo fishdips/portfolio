@@ -1,9 +1,9 @@
 import { connection } from "next/server";
 import { ContactForm } from "@/components/ContactForm";
 import { CopyEmail } from "@/components/CopyEmail";
-import { HeroCard } from "@/components/HeroCard";
 import { ProjectsScene } from "@/components/ProjectsScene";
 import { SkillTabs } from "@/components/SkillTabs";
+import { TestRun } from "@/components/TestRun";
 import { certifications, education, profile, projects, skillGroups } from "@/content/profile";
 
 const nav = [
@@ -21,17 +21,6 @@ function ExternalLink({ href, children, className }: { href: string; children: R
       <span className="sr-only"> (opens in a new tab)</span>
     </a>
   );
-}
-
-/** Headline split by word, rendered on the server so it's never blank (ui-motion "words"). */
-function RisingWords({ text }: { text: string }) {
-  return text.split(" ").map((word, i) => (
-    <span key={i}>
-      <span className="m-word">
-        <span style={{ "--i": i } as React.CSSProperties}>{word}</span>
-      </span>{" "}
-    </span>
-  ));
 }
 
 export default async function Home() {
@@ -70,14 +59,14 @@ export default async function Home() {
         {/* Hero */}
         <section
           id="top"
-          className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-16 sm:pt-24 lg:grid-cols-[1.4fr_1fr] lg:items-end"
+          className="mx-auto grid max-w-6xl gap-12 px-6 pb-20 pt-14 sm:pt-20 lg:grid-cols-[1.4fr_1fr] lg:items-center lg:pt-16"
         >
           <div>
             <p className="label">
               {profile.name} · {profile.location}
             </p>
-            <h1 className="display mt-6 text-[clamp(2.75rem,8vw,6.25rem)] font-extrabold">
-              <RisingWords text={profile.headline} />
+            <h1 className="display mt-6 text-balance text-[clamp(2.75rem,8vw,5.5rem)] font-extrabold lg:text-[clamp(3.5rem,5.6vw,4.9rem)]">
+              {profile.headline}
             </h1>
             <p className="mt-8 max-w-xl text-lg leading-relaxed text-muted">{profile.intro}</p>
             <div className="mt-10 flex flex-wrap items-center gap-3">
@@ -117,8 +106,8 @@ export default async function Home() {
             </p>
           </div>
 
-          {/* A real number from the capstone, shown the way a QA report would. Leans toward the mouse. */}
-          <HeroCard />
+          {/* A real number from the capstone, one dot per test case. Visitors can break it. */}
+          <TestRun />
         </section>
 
         <ProjectsScene projects={projects} />

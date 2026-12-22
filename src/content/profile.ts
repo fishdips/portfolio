@@ -3,6 +3,8 @@
 // Privacy: no phone number in this file. The public email below is the one on the
 // resume; the contact form's inbox lives in the CONTACT_TO_EMAIL environment variable.
 
+import type { ShapeName } from "@/lib/dots/shapes";
+
 export const profile = {
   name: "Jay-Z Repuesto Olimba",
   shortName: "Jay-Z Olimba",
@@ -36,7 +38,10 @@ export type Project = {
   /** "My role" paragraph in the detail view. */
   myRole: string;
   points: string[];
+  /** Small diagram in the detail view. */
   visual: ProjectVisual;
+  /** The picture the 162 dots form next to it. */
+  shape: ShapeName;
 };
 
 export const projects: Project[] = [
@@ -64,6 +69,7 @@ export const projects: Project[] = [
       "Validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
     ],
     visual: "test-run",
+    shape: "folder",
   },
   {
     slug: "vaulttech",
@@ -86,6 +92,7 @@ export const projects: Project[] = [
       "Designed the architecture, activity and use-case diagrams, and presented the full technical design.",
     ],
     visual: "layers",
+    shape: "clients",
   },
   {
     slug: "discbar",
@@ -110,6 +117,7 @@ export const projects: Project[] = [
       "Fixed a bug where QML objects reached C++ as QJSValue and every play request was sent without its body.",
     ],
     visual: "disc",
+    shape: "record",
   },
   {
     slug: "gym-management",
@@ -131,6 +139,7 @@ export const projects: Project[] = [
       "Worked through ServiceNow developer labs: Business Rules, Client Scripts, Database Views, Update Sets, and a dashboard with scheduled PDF export.",
     ],
     visual: "tables",
+    shape: "barbell",
   },
 ];
 

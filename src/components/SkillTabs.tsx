@@ -3,19 +3,23 @@
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import type { SkillGroup } from "@/content/profile";
 
-/** Skills grouped in tabs. The underline glides to the chosen tab; the list swaps instantly. */
+/** Skills grouped in tabs. The dots under them light up on the way to the chosen one; the list swaps instantly. */
 export function SkillTabs({ groups }: { groups: SkillGroup[] }) {
   const [selected, setSelected] = useState(0);
   const lineRef = useRef<HTMLSpanElement>(null);
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([]);
 
-  // Move the underline under the selected tab (ui-motion "tabs").
+  // Light the dots under the selected tab. Both ends land between two dots (8px apart), so none is cut in half.
   useLayoutEffect(() => {
     const place = () => {
       const tab = tabRefs.current[selected];
-      if (tab && lineRef.current) {
-        lineRef.current.style.transform = `translateX(${tab.offsetLeft}px) scaleX(${tab.offsetWidth})`;
-      }
+      const line = lineRef.current;
+      if (!tab || !line) return;
+      const from = Math.round(tab.offsetLeft / 8) * 8;
+      const to = Math.round((tab.offsetLeft + tab.offsetWidth) / 8) * 8;
+      line.dataset.toward = from < parseFloat(line.style.getPropertyValue("--from") || "0") ? "left" : "right";
+      line.style.setProperty("--from", `${from}px`);
+      line.style.setProperty("--to", `${to}px`);
     };
     place();
     addEventListener("resize", place);
@@ -41,12 +45,7 @@ export function SkillTabs({ groups }: { groups: SkillGroup[] }) {
   return (
     <div>
       <div className="-mx-6 overflow-x-auto px-6 [scrollbar-width:none]">
-        <div
-          role="tablist"
-          aria-label="Skill groups"
-          className="m-tabs flex w-max gap-1 border-b border-line"
-          onKeyDown={onKey}
-        >
+        <div role="tablist" aria-label="Skill groups" className="dot-tabs flex w-max gap-1" onKeyDown={onKey}>
           {groups.map((g, i) => (
             <button
               key={g.id}
@@ -67,7 +66,7 @@ export function SkillTabs({ groups }: { groups: SkillGroup[] }) {
               {g.label}
             </button>
           ))}
-          <span ref={lineRef} className="m-tab-line text-pass" aria-hidden="true" />
+          <span ref={lineRef} className="dot-tab-line" aria-hidden="true" />
         </div>
       </div>
 

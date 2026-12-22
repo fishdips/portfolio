@@ -55,15 +55,14 @@ function Layers() {
   );
 }
 
-// discbar: the cover spins as a picture disc. It turns only while the card is
-// hovered (33⅓ rpm, CSS in globals.css), never on its own.
+// discbar: the cover as a picture disc, its progress dots and the visualizer.
 const BARS = [5, 9, 14, 10, 17, 22, 15, 11, 19, 24, 18, 12, 8, 14, 20, 16, 10, 7, 12, 9, 6, 11, 8, 5];
 
 function Disc() {
   return (
     <div className="grid gap-3">
       <div className="flex items-center gap-3">
-        <span className="disc-spin relative grid size-16 shrink-0 place-items-center rounded-full bg-[conic-gradient(from_40deg,#0d6b4b,#141518,#5b5e66,#0d6b4b)]">
+        <span className="relative grid size-16 shrink-0 place-items-center rounded-full bg-[conic-gradient(from_40deg,#0d6b4b,#141518,#5b5e66,#0d6b4b)]">
           <span className="absolute inset-1.5 rounded-full border border-white/15" />
           <span className="absolute inset-3.5 rounded-full border border-white/10" />
           <span className="size-3 rounded-full bg-paper" />

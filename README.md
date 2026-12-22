@@ -35,16 +35,24 @@ enough for a portfolio; a shared store such as Upstash Redis would make it globa
 
 ## Motion
 
-The page has one signature animation. Everything else stays small and quick.
+One idea runs through the page: **162 dots, one for each test case in the AERCS capstone.**
 
-- **Signature:** the projects row slides sideways as you scroll down (`src/components/ProjectsScene.tsx`).
-- **Supporting:** the test-results card in the hero leans toward the mouse in 3D, the headline
-  rises word by word, project cards grow into their detail view
-  (View Transitions), the skills tabs' underline glides, and the contact button rolls from
-  "Send" to "Sending…". Copying the email shows a short toast, and discbar's disc spins only
-  while you hover its card.
-- Everything respects **reduced motion**. With that setting, the projects become an ordinary
-  row you swipe, and nothing moves on its own.
+- **Hero** (`src/components/TestRun.tsx`): the dots run once as a test. 153 pass, 9 fail, and the
+  9 pass on retest. After that you can break them (press and drag, tap, or use the button) and
+  retest. The totals are real; which squares fail is only for show.
+- **Projects** (`src/components/ProjectsScene.tsx`): the same 162 dots rearrange into a picture of
+  each project as you scroll. Evidence gets filed into a folder, requests travel between two
+  clients and one server, scrolling spins discbar's record, and the barbell turns green once it is
+  signed off.
+- **Small details**: dots light up on the way to the chosen skills tab, count the first 20
+  characters of a message, and land one by one as a tick when it is sent.
+
+How it works: `src/lib/dots/shapes.ts` holds the pictures as pure functions (covered by
+`tests/dots.test.ts`), and `src/lib/dots/field.ts` moves and draws them on a canvas with springs and
+gravity. No animation library. The canvas stops drawing when nothing moves.
+
+With **reduced motion** or no JavaScript, every project shows its finished picture as plain SVG and
+nothing moves on its own.
 
 ## Contact form setup
 

@@ -14,15 +14,12 @@
   --font-mono: var(--font-jetbrains), ui-monospace, monospace;
 }
 
-/* ---------- Motion tokens (ui-motion skill, Crisp personality) ---------- */
+/* ---------- Motion tokens ---------- */
 :root {
   --m-out: cubic-bezier(0.22, 1, 0.36, 1);
   --m-in-out: cubic-bezier(0.65, 0, 0.35, 1);
-  --m-in: cubic-bezier(0.4, 0, 1, 1);
   --m-fast: 120ms;
   --m-base: 200ms;
-  --m-slow: 320ms;
-  --m-focal: 640ms;
   --m-move: 1;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -68,7 +65,7 @@ body {
   color: var(--color-muted);
 }
 
-/* ---------- 1. press ---------- */
+/* ---------- Press ---------- */
 .m-press {
   transition:
     transform var(--m-fast) var(--m-out),
@@ -78,7 +75,7 @@ body {
   transform: scale(calc(1 - 0.03 * var(--m-move)));
 }
 
-/* ---------- 2. submit ---------- */
+/* ---------- Submit ---------- */
 .m-submit.m-submit {
   display: inline-grid;
   place-items: center;
@@ -102,41 +99,7 @@ body {
   transform: none;
 }
 
-/* ---------- 3. check ---------- */
-.m-check path {
-  stroke-dasharray: 1;
-  animation: m-draw var(--m-slow) var(--m-in-out) both;
-}
-@keyframes m-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-check path {
-    animation: none;
-  }
-}
-
-/* ---------- 5. card-hover (clickable project cards only) ---------- */
-.m-card-surface {
-  transition:
-    transform var(--m-base) var(--m-out),
-    box-shadow var(--m-base) var(--m-out),
-    border-color var(--m-base) var(--m-out);
-}
-@media (hover: hover) {
-  .m-card:hover .m-card-surface {
-    transform: translateY(calc(-3px * var(--m-move)));
-    box-shadow: 0 10px 24px rgb(20 21 24 / 0.1);
-    border-color: var(--color-ink);
-  }
-}
-
-/* ---------- 7. dialog (project detail) ---------- */
+/* ---------- Dialog (project detail) ---------- */
 .m-dialog,
 .m-dialog::backdrop {
   transition:
@@ -167,135 +130,7 @@ body {
     opacity: 0;
   }
 }
-/* While a View Transition (the "shared" morph) runs, it does the animating. */
-.m-dialog[data-morph],
-.m-dialog[data-morph]::backdrop {
-  transition: none;
-}
-
-/* ---------- 10. tabs ---------- */
-.m-tabs {
-  position: relative;
-}
-.m-tab-line {
-  position: absolute;
-  left: 0;
-  bottom: -1px;
-  width: 1px;
-  height: 2px;
-  background: currentColor;
-  transform-origin: 0 50%;
-  transition: transform var(--m-base) var(--m-in-out);
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-tab-line {
-    transition: none;
-  }
-}
-
-/* ---------- 14. shared (card grows into its detail view) ---------- */
-::view-transition-group(m-shared) {
-  animation-duration: var(--m-slow);
-  animation-timing-function: var(--m-in-out);
-}
-::view-transition-old(root),
-::view-transition-new(root) {
-  animation-duration: var(--m-base);
-}
-
-/* ---------- 18. words (hero headline) ---------- */
-.m-word {
-  display: inline-block;
-  clip-path: inset(-0.1em -0.1em -0.2em);
-}
-.m-word > span {
-  display: inline-block;
-  animation: m-word var(--m-focal) var(--m-out) both;
-  animation-delay: min(calc(var(--i) * 50ms), 400ms);
-}
-@keyframes m-word {
-  from {
-    transform: translateY(calc(125% * var(--m-move)));
-    opacity: var(--m-move);
-  }
-}
-
-/* ---------- Scene engine (cinematic.md) ---------- */
-.m-scene {
-  --p: 1;
-  position: relative;
-  height: var(--m-length, 300vh);
-}
-.m-pin {
-  position: sticky;
-  top: 0;
-  height: 100vh;
-  height: 100svh;
-  overflow: clip;
-}
-@media (prefers-reduced-motion: reduce) {
-  .m-scene {
-    height: auto;
-  }
-  .m-pin {
-    position: relative;
-  }
-}
-
-/* ---------- 26. sideways (signature: the projects row) ---------- */
-.m-sideways .m-pin {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-}
-.m-sideways-row {
-  display: flex;
-  flex: none;
-  gap: 24px;
-  width: max-content;
-  padding: 0 6vw;
-  transform: translateX(calc(var(--p) * (100cqw - 100%)));
-}
-/* Until the script takes over (no JavaScript, or reduced motion), it is an
-   ordinary row you swipe or scroll sideways, so every card stays reachable. */
-.m-sideways:not(.is-live) {
-  height: auto;
-}
-.m-sideways:not(.is-live) .m-pin {
-  position: relative;
-  height: auto;
-  overflow-x: auto;
-  padding-block: 24px 40px;
-}
-.m-sideways:not(.is-live) .m-sideways-row {
-  transform: none;
-}
-
-/* Short laptop windows: the pinned card must fit on screen, so the small
-   diagram steps aside (it still shows in the project's detail view). */
-@media (max-height: 720px) {
-  .m-sideways.is-live .card-visual {
-    display: none;
-  }
-}
-
-/* discbar's picture disc turns at 33⅓ rpm, only while you hover its card. */
-@media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  .disc-spin {
-    animation: disc-turn 1.8s linear infinite paused;
-  }
-  .m-card:hover .disc-spin {
-    animation-play-state: running;
-  }
-}
-@keyframes disc-turn {
-  to {
-    rotate: 1turn;
-  }
-}
-
-/* ---------- 6. toast ---------- */
+/* ---------- Toast ---------- */
 .m-toasts {
   position: fixed;
   right: 16px;
@@ -316,22 +151,146 @@ body {
   box-shadow: 0 10px 24px rgb(20 21 24 / 0.2);
 }
 
-/* ---------- 28. tilt (hero test card) ---------- */
-.m-tilt {
-  perspective: 1000px;
+/* ---------- The hero's test sheet (static version, before the script draws it) ---------- */
+.test-sheet path {
+  fill: none;
+  stroke: var(--color-line);
+  stroke-width: 0.58;
+  stroke-linecap: round;
 }
-.m-tilt-body {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  transform-style: preserve-3d;
-  transform: rotateX(calc(var(--ry, 0) * -10deg)) rotateY(calc(var(--rx, 0) * 14deg));
-  transition: transform var(--m-focal) var(--m-out);
+@media (scripting: none) {
+  .test-sheet path {
+    stroke: var(--color-pass);
+    stroke-width: 0.72;
+  }
 }
-.m-tilt.is-live .m-tilt-body {
-  transition-duration: 90ms;
-  transition-timing-function: linear;
+
+/* ---------- Projects: text scrolls, the 162 dots stay pinned beside it ---------- */
+/* Links land with the project right under the 4rem header (html already adds 4.5rem). */
+.project-step {
+  scroll-margin-top: -0.5rem;
 }
-.m-tilt-body > * {
-  grid-area: 1 / 1;
-  transform: translateZ(calc(var(--z, 0) * 1px));
+.project-figure,
+.dot-stage {
+  height: 38svh;
+}
+.dot-stage {
+  background: var(--color-paper);
+  padding-block: 1rem;
+}
+.project-figure {
+  padding-block: 1rem;
+}
+/* Tabbing to a button must not leave it hidden behind the pinned dots. */
+.project-more {
+  scroll-margin-block: calc(38svh + 1.5rem) 2rem;
+}
+@media (width >= 64rem) {
+  .project-step {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    align-items: center;
+    gap: 4rem;
+    min-height: calc(100svh - 4rem);
+  }
+  .project-figure,
+  .dot-stage {
+    height: calc(100svh - 4rem);
+    padding-block: 3rem;
+  }
+  .dot-stage {
+    width: calc((100% - 4rem) * 1.1 / 2.1);
+    background: none;
+  }
+  .project-more {
+    scroll-margin-block: 2rem;
+  }
+}
+
+/* ---------- Skill tabs: a row of dots lights up on its way to the chosen tab ---------- */
+@property --from {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+@property --to {
+  syntax: "<length>";
+  inherits: false;
+  initial-value: 0px;
+}
+.dot-tabs {
+  position: relative;
+  padding-bottom: 8px;
+}
+.dot-tabs::after,
+.dot-tab-line {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 4px;
+  background: radial-gradient(circle at center, var(--dot, var(--color-line)) 1.75px, transparent 2.1px) 0 0 / 8px 4px
+    repeat-x;
+}
+.dot-tab-line {
+  --dot: var(--color-pass);
+  z-index: 1;
+  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from));
+  transition:
+    --from 420ms var(--m-in-out),
+    --to 420ms var(--m-in-out);
+}
+/* The end in front leaves first, so the row stretches out and then catches up. */
+.dot-tab-line[data-toward="right"] {
+  transition-duration: 420ms, 200ms;
+}
+.dot-tab-line[data-toward="left"] {
+  transition-duration: 200ms, 420ms;
+}
+
+/* ---------- Sending: three dots take turns ---------- */
+.dots-busy {
+  display: inline-flex;
+  gap: 4px;
+  margin-left: 8px;
+}
+.dots-busy i {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: currentColor;
+  animation: dot-turn 900ms steps(1) infinite;
+  animation-delay: calc(var(--i) * 300ms - 900ms);
+}
+@keyframes dot-turn {
+  0% {
+    opacity: 1;
+  }
+  34% {
+    opacity: 0.3;
+  }
+}
+
+/* ---------- Sent: a tick lands dot by dot ---------- */
+.dot-tick circle {
+  fill: currentColor;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: dot-land var(--m-base) var(--m-out) both;
+  animation-delay: calc(var(--i) * 45ms);
+}
+@keyframes dot-land {
+  from {
+    opacity: 0;
+    transform: translateY(-140%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dot-tab-line {
+    transition: none;
+  }
+  .dots-busy i,
+  .dot-tick circle {
+    animation: none;
+  }
 }
