@@ -14,7 +14,7 @@ npm run dev                  # http://localhost:3000
 npm run check                # lint, typecheck, formatting and tests
 ```
 
-All the text lives in [`src/content/profile.ts`](src/content/profile.ts). Edit it there, not in the components.
+Most of the text lives in [`src/content/profile.ts`](src/content/profile.ts), including every project page.
 
 ## Security
 
@@ -33,26 +33,30 @@ Server Actions also reject requests from other origins, which protects the form 
 The rate limiter is kept in memory, so on Vercel each server instance counts separately. That's
 enough for a portfolio; a shared store such as Upstash Redis would make it global.
 
-## Motion
+## The idea: this page is under test
 
-One idea runs through the page: **162 dots, one for each test case in the AERCS capstone.**
+I build software and I test it, so the site does both to itself.
 
-- **Hero** (`src/components/TestRun.tsx`): the dots run once as a test. 153 pass, 9 fail, and the
-  9 pass on retest. After that you can break them (press and drag, tap, or use the button) and
-  retest. The totals are real; which squares fail is only for show.
-- **Projects** (`src/components/ProjectsScene.tsx`): the same 162 dots rearrange into a picture of
-  each project as you scroll. Evidence gets filed into a folder, requests travel between two
-  clients and one server, scrolling spins discbar's record, and the barbell turns green once it is
-  signed off.
-- **Small details**: dots light up on the way to the chosen skills tab, count the first 20
-  characters of a message, and land one by one as a tick when it is sent.
+- **The first screen is a real box**, in the colors a browser's inspector uses: orange margin, yellow
+  border, green padding, blue content. It starts as a wireframe and builds itself in about a second
+  (CSS only, in `src/app/scenes.css`).
+- **18 real checks run in the visitor's browser** (`src/lib/bench/checks.ts`). They measure text
+  contrast, button sizes, links, form labels, headings and more on the live page.
+- **Visitors can break it.** Pull "break it." out of the headline, fade the intro or shrink the work
+  button. The matching check fails and a bug report opens along the bottom of the window, like a
+  browser's inspector. "Repair and retest" puts everything back. The resume button and the contact form
+  can't be broken, and the report stays clear of the resume button on normal phone and laptop screens.
+- **Finished / Under test**, in the header, switches every page between the portfolio and its
+  measurements.
+- **AERCS** (`src/components/AercsStory.tsx`) is told the way it was made: a wireframe, the finished
+  screen, 153 of 162 test cases passing, then all 162. The wireframe is drawn from the measured
+  positions of everything on the real screen (`src/content/aercs-screen.ts`). The totals are real;
+  which squares fail is only for show.
 
-How it works: `src/lib/dots/shapes.ts` holds the pictures as pure functions (covered by
-`tests/dots.test.ts`), and `src/lib/dots/field.ts` moves and draws them on a canvas with springs and
-gravity. No animation library. The canvas stops drawing when nothing moves.
+The pictures in `public/work` are screenshots of the real apps; AERCS and VaultTech show sample data. discbar is redrawn at its real size and makes
+no sound. No animation library is used.
 
-With **reduced motion** or no JavaScript, every project shows its finished picture as plain SVG and
-nothing moves on its own.
+With **reduced motion** or without JavaScript, everything shows its finished state.
 
 ## Contact form setup
 
