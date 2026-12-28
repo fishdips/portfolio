@@ -2,12 +2,14 @@ import { profile } from "@/content/profile";
 
 export function SiteFooter() {
   return (
-    <footer className="field field-navy border-t-2 border-mid">
-      <div className="wrap flex flex-wrap justify-between gap-x-8 gap-y-2 py-7 text-[0.9375rem]">
-        <span>
-          © {new Date().getFullYear()} {profile.name}
-        </span>
-        <span>Built with Next.js, hosted on Vercel</span>
+    <footer className="on-mist text-[0.9375rem] text-soft">
+      <div className="wrap">
+        <div className="flex flex-wrap justify-between gap-x-8 gap-y-1 border-t border-line py-7">
+          <span>
+            © {new Date().getFullYear()} {profile.name}
+          </span>
+          <span>{profile.location}</span>
+        </div>
       </div>
     </footer>
   );

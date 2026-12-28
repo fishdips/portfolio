@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
-import { ModeSwitch } from "./bench/ModeSwitch";
 import { SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
@@ -10,9 +9,12 @@ export function SiteHeader() {
         <Link href="/" className="site-name">
           {profile.shortName}
         </Link>
-        <ModeSwitch />
+        <SiteNav />
+        <a href={profile.resume} download className="btn btn-line btn-small">
+          Resume
+        </a>
       </div>
-      <SiteNav />
+      <SiteNav className="site-nav-row" />
     </header>
   );
 }

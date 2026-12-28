@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState } from "react";
+import { reducedMotion } from "@/lib/motion";
 
-const SAVED = "discbar-place";
 const SONG = 214; // seconds
 const DOTS = 27;
 const BANDS = 32;
@@ -27,26 +27,25 @@ function DotIcon({ name }: { name: keyof typeof icons }) {
 }
 
 /**
- * discbar at its real size, 320 × 134 pixels, redrawn dot for dot from the app. Like the app, you
- * can put it anywhere and it stays there, the disc turns at 33⅓ rpm while playing, and a 32-band
- * visualizer opens below. It makes no sound.
+ * discbar, redrawn dot for dot from the app. The disc turns at 33⅓ rpm while playing and a 32-band
+ * visualizer opens below. It starts by itself when it comes into view and stops when it leaves,
+ * until someone uses its own button. It makes no sound.
  */
 export function Discbar() {
   const barRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; left: number; top: number } | null>(null);
-  const [place, setPlace] = useState<{ x: number; y: number } | null>(null); // 0 to 1 across the free space
   const [playing, setPlaying] = useState(false);
+  const [chosen, setChosen] = useState(false); // someone pressed play or pause
   const [seconds, setSeconds] = useState(71);
 
   useEffect(() => {
-    try {
-      const saved = JSON.parse(localStorage.getItem(SAVED) ?? "null");
-      // eslint-disable-next-line react-hooks/set-state-in-effect -- only the browser knows where it was left
-      if (typeof saved?.x === "number" && typeof saved?.y === "number") setPlace(saved);
-    } catch {
-      // Storage can be blocked. Then it simply starts where the page puts it.
-    }
-  }, []);
+    const bar = barRef.current;
+    if (!bar || chosen || reducedMotion()) return;
+    const watch = new IntersectionObserver(([entry]) => setPlaying(entry.intersectionRatio >= 0.7), {
+      threshold: [0, 0.7],
+    });
+    watch.observe(bar);
+    return () => watch.disconnect();
+  }, [chosen]);
 
   useEffect(() => {
     if (!playing) return;
@@ -54,62 +53,9 @@ export function Discbar() {
     return () => clearInterval(timer);
   }, [playing]);
 
-  const moveTo = (left: number, top: number) => {
-    const bar = barRef.current;
-    const desk = bar?.parentElement;
-    if (!bar || !desk) return;
-    const part = (v: number, free: number) => (free > 0 ? Math.min(Math.max(v / free, 0), 1) : 0);
-    const next = {
-      x: part(left, desk.clientWidth - bar.offsetWidth),
-      y: part(top, desk.clientHeight - bar.offsetHeight),
-    };
-    setPlace(next);
-    try {
-      localStorage.setItem(SAVED, JSON.stringify(next));
-    } catch {}
-  };
-
-  const down = (e: PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 || (e.target as Element).closest("button")) return;
-    const bar = e.currentTarget;
-    bar.setPointerCapture(e.pointerId);
-    drag.current = { x: e.clientX, y: e.clientY, left: bar.offsetLeft, top: bar.offsetTop };
-  };
-  const move = (e: PointerEvent) => {
-    const start = drag.current;
-    if (start) moveTo(start.left + e.clientX - start.x, start.top + e.clientY - start.y);
-  };
-  const up = () => {
-    drag.current = null;
-  };
-  const key = (e: KeyboardEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget) return;
-    const step = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }[e.key];
-    if (!step) return;
-    e.preventDefault();
-    moveTo(e.currentTarget.offsetLeft + step[0], e.currentTarget.offsetTop + step[1]);
-  };
-
   return (
     <div className="desk">
-      <div
-        ref={barRef}
-        role="group"
-        aria-label="discbar, redrawn. Use the arrow keys to move it."
-        tabIndex={0}
-        data-bench
-        data-stop="discbar"
-        className="discbar"
-        data-playing={playing}
-        style={
-          place ? ({ left: `calc((100% - 320px) * ${place.x})`, "--y": place.y } as React.CSSProperties) : undefined
-        }
-        onPointerDown={down}
-        onPointerMove={move}
-        onPointerUp={up}
-        onPointerCancel={up}
-        onKeyDown={key}
-      >
+      <div ref={barRef} role="group" aria-label="discbar, redrawn" className="discbar" data-playing={playing}>
         <svg className="disc" viewBox="0 0 92 92" aria-hidden="true">
           <defs>
             <clipPath id="cover">
@@ -147,7 +93,10 @@ export function Discbar() {
             <button
               type="button"
               className="disc-play"
-              onClick={() => setPlaying(!playing)}
+              onClick={() => {
+                setChosen(true);
+                setPlaying(!playing);
+              }}
               aria-label={playing ? "Pause" : "Play"}
             >
               <DotIcon name={playing ? "pause" : "play"} />

@@ -8,8 +8,7 @@ export const siteUrl = "https://jay-z-olimba.vercel.app";
 export const profile = {
   name: "Jay-Z Repuesto Olimba",
   shortName: "Jay-Z Olimba",
-  /** The headline ends with the words visitors can grab. */
-  headline: { start: "I build the app, then I try to", grab: "break it." },
+  headline: ["I build software.", "Then I test it."],
   intro:
     "I'm Jay-Z Olimba, a final-year IT student in Cebu, looking for an internship in software development, software testing or data analytics.",
   location: "Cebu, Philippines",
@@ -40,8 +39,8 @@ export type Project = {
   /** "My part" on the project page. */
   myRole: string;
   points: string[];
-  /** The ground its page stands on. */
-  field: "sky" | "navy" | "blue" | "mist";
+  /** VaultTech's app is dark, so its section and page are too. */
+  dark?: true;
   links: { label: string; href: string }[];
   pictures: Picture[];
 };
@@ -67,7 +66,6 @@ export const projects: Project[] = [
     myRole:
       "I designed the wireframes and built the MVP that the rest of the system grew from: the first React frontend and Spring Boot REST API, with sign-in, user roles and user management. I set up the database and file storage on Supabase and prepared the backend for hosting on Render. I validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
     points: [],
-    field: "mist",
     links: [{ label: "See the code", href: "https://github.com/fishdips/AERCS" }],
     pictures: [
       {
@@ -130,7 +128,7 @@ export const projects: Project[] = [
       "Built an admin page with totals, users and a way to release a vault by hand.",
       "Designed the architecture, activity and use-case diagrams, and presented the full technical design.",
     ],
-    field: "navy",
+    dark: true,
     links: [],
     pictures: [
       {
@@ -178,7 +176,6 @@ export const projects: Project[] = [
       "Grows into a 32-band audio visualizer while music plays, fed from PipeWire / PulseAudio.",
       "Fixed a bug where QML objects reached C++ as QJSValue and every play request was sent without its body.",
     ],
-    field: "sky",
     links: [],
     pictures: [
       {
@@ -212,14 +209,13 @@ export const projects: Project[] = [
       "When someone orders, the server checks price and stock again and saves everything in one step. In a test with 6 items in stock, three orders for 3 at the same moment gave two orders and one refusal.",
     ],
     myRole:
-      "I planned the store, set the requirements and made the decisions. An AI coding assistant wrote most of the code and tests; the README explains how that worked.",
+      "I planned the store, set the requirements and made the decisions. An AI coding assistant wrote some of the code and tests; the README explains how that worked.",
     points: [
       "Planned the customer store and the admin side as one system with one database.",
       "Checkout checks price and stock on the server, so two people can't buy the last item.",
       "Cancelling an order returns its stock exactly once.",
       "Only admins can open admin pages, and sign-in and checkout are limited to 5 tries per 15 minutes.",
     ],
-    field: "mist",
     links: [
       { label: "Visit the store", href: "https://cubetech-store.vercel.app" },
       { label: "See the code", href: "https://github.com/fishdips/cubetech-store" },
@@ -267,7 +263,6 @@ export const projects: Project[] = [
       "Built the manager approval flow for transactions.",
       "Worked through ServiceNow developer labs: Business Rules, Client Scripts, Database Views, Update Sets, and a dashboard with scheduled PDF export.",
     ],
-    field: "blue",
     links: [],
     pictures: [],
   },

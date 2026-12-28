@@ -1,15 +1,13 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Doto, Mona_Sans, Space_Mono } from "next/font/google";
+import { Doto, Mona_Sans, Space_Mono } from "next/font/google";
 import { connection } from "next/server";
-import { TestBench } from "@/components/bench/Bench";
+import { BackGuard } from "@/components/BackGuard";
 import { SiteFooter } from "@/components/SiteFooter";
 import { SiteHeader } from "@/components/SiteHeader";
 import { profile, siteUrl } from "@/content/profile";
 import "./globals.css";
 
 // Fonts are downloaded at build time and served from this site (CSP: font-src 'self').
-// Anybody comes with its width axis, because visitors can stretch the headline.
-const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin"], axes: ["wdth"] });
 const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"] });
 // The two faces discbar itself uses, for its copy on the page. Not worth holding anything up for.
 const spaceMono = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], weight: "400", preload: false });
@@ -38,23 +36,18 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
 
   return (
     // The attribute tells Next to jump, not glide, to the top of a new page.
-    <html
-      lang="en"
-      data-scroll-behavior="smooth"
-      className={`${anybody.variable} ${mona.variable} ${spaceMono.variable} ${doto.variable}`}
-    >
+    <html lang="en" data-scroll-behavior="smooth" className={`${mona.variable} ${spaceMono.variable} ${doto.variable}`}>
       <body className="min-h-dvh bg-paper text-ink">
         <a
           href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:bg-ink focus:px-4 focus:py-3 focus:font-bold focus:text-paper"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[70] focus:rounded-lg focus:bg-ink focus:px-4 focus:py-3 focus:font-semibold focus:text-paper"
         >
           Skip to content
         </a>
-        <TestBench>
-          <SiteHeader />
-          <main id="main">{children}</main>
-          <SiteFooter />
-        </TestBench>
+        <SiteHeader />
+        <main id="main">{children}</main>
+        <SiteFooter />
+        <BackGuard />
       </body>
     </html>
   );

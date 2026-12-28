@@ -1,15 +1,14 @@
-// The AERCS story, drawn from how far the reader has scrolled. `at` counts steps:
-// 0 to 1 draws the wireframe, 1 to 2 builds the screen, 2 to 3 runs round one,
-// 3 to 4 retests the nine that failed. Round one is over early and its result stays
-// for a while, because "153 passed, 9 failed" is the point of it. Every state can be drawn from `at` alone,
-// so scrolling back plays it in reverse.
+// The AERCS story, drawn from one number. `at` counts steps: 0 to 1 draws the wireframe, 1 to 2
+// builds the screen, 2 to 3 runs round one, 3 to 4 retests the nine that failed. Every state can
+// be drawn from `at` alone, so scrolling back plays it in reverse.
 
 import { SCREEN, screenBoxes } from "@/content/aercs-screen";
 import { aercsTests } from "@/content/profile";
 
 export const LAST = 4;
-export const COLS = 27;
-export const ROWS = 6; // 27 × 6 = 162
+/** One square per test case: a strip under a wide screen, a block where there is less room. */
+export const BLOCK = { cols: 27, rows: 6 };
+export const STRIP = { cols: 54, rows: 3 };
 
 /** Which squares fail is only for show: the totals are real, the list of cases isn't published. */
 const FAILED = [13, 38, 44, 67, 89, 102, 118, 131, 150];
@@ -18,6 +17,31 @@ const FAILED = [13, 38, 44, 67, 89, 102, 118, 131, 150];
 const ROUND_ONE = [2, 2.4] as const;
 const RETEST = [3.2, 3.8] as const;
 const part = (at: number, [start, end]: readonly [number, number]) => (at - start) / (end - start);
+
+/**
+ * What part of the story belongs to how far you have scrolled through it, from 0 to 1. The finished
+ * screen and the result of round one both hold still for a while: they are the point.
+ */
+const moments = [
+  [0, 1],
+  [0.05, 1],
+  [0.34, 2],
+  [0.46, 2],
+  [0.6, 2.4],
+  [0.77, 3.2],
+  [0.9, 3.8],
+  [0.95, 4],
+];
+export function timeline(scrolled: number): number {
+  const i = moments.findIndex(([when]) => when > scrolled);
+  if (i === 0) return 1;
+  if (i < 0) return LAST;
+  const [[from, a], [to, b]] = [moments[i - 1], moments[i]];
+  return a + ((scrolled - from) / (to - from)) * (b - a);
+}
+
+/** Which of the four texts goes with it. A result is told when it is in, not before. */
+export const stepAt = (at: number) => (at < 1.25 ? 0 : at < 2.3 ? 1 : at < 3.75 ? 2 : 3);
 
 const clamp = (v: number) => Math.min(Math.max(v, 0), 1);
 const smooth = (v: number) => clamp(v) ** 2 * (3 - 2 * clamp(v));
@@ -40,7 +64,8 @@ export function countAt(at: number): Record<CaseState, number> {
 export const colors = {
   paper: "#ffffff",
   ink: "#0d1838",
-  bar: "#a9d1f7",
+  bar: "#c5daf5",
+  waiting: "#75839f",
   pass: "#0b47c2",
   fail: "#cf2a0e",
 };
@@ -78,8 +103,8 @@ export function drawScreen(canvas: HTMLCanvasElement, picture: HTMLImageElement,
   const drawn = clamp(at);
   const built = picture.naturalWidth ? clamp(at - 1) : 0;
   const zoom = picture.naturalWidth / SCREEN.w;
-  // Thin lines stay about one and a half screen pixels wide, whatever the size of the window.
-  const line = (1.5 * SCREEN.w) / canvas.clientWidth;
+  // Thin lines stay a little over one screen pixel wide, whatever the size of the window.
+  const line = (1.25 * SCREEN.w) / canvas.clientWidth;
 
   ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, SCREEN.w, SCREEN.h);
@@ -148,42 +173,39 @@ export function drawScreen(canvas: HTMLCanvasElement, picture: HTMLImageElement,
   // The line that checks the screen in both rounds.
   const round = part(at, at < RETEST[0] ? ROUND_ONE : RETEST);
   if (round > 0 && round < 1) {
-    ctx.fillStyle = colors.ink;
-    ctx.fillRect(round * SCREEN.w, 0, line * 2.5, SCREEN.h);
+    ctx.fillStyle = colors.pass;
+    ctx.fillRect(round * SCREEN.w, 0, line * 2, SCREEN.h);
   }
 }
 
 export function drawCases(canvas: HTMLCanvasElement, at: number) {
-  const ctx = prepare(canvas, COLS, ROWS);
+  const { cols, rows } = canvas.clientWidth < 520 ? BLOCK : STRIP; // the same width as in scenes.css
+  const ctx = prepare(canvas, cols, rows);
   if (!ctx) return;
   for (let i = 0; i < aercsTests.total; i++) {
     const state = caseAt(i, at);
     // Down each column, so the squares fill as the line crosses the screen above.
-    const x = Math.floor(i / ROWS);
-    const y = i % ROWS;
-    const gap = state === "fail" ? 0.02 : 0.11;
-    const size = 1 - gap * 2;
+    const x = Math.floor(i / rows);
+    const y = i % rows;
+    ctx.beginPath();
+    ctx.roundRect(x + 0.14, y + 0.14, 0.72, 0.72, 0.16);
     if (state === "waiting") {
-      ctx.strokeStyle = colors.ink;
-      ctx.lineWidth = 0.05;
-      ctx.strokeRect(x + 0.15, y + 0.15, 0.7, 0.7);
+      ctx.strokeStyle = colors.waiting;
+      ctx.lineWidth = 0.06;
+      ctx.stroke();
       continue;
     }
     ctx.fillStyle = colors[state];
-    ctx.fillRect(x + gap, y + gap, size, size);
+    ctx.fill();
+    if (state === "pass") continue;
+    // A failed case also has a cross, so it doesn't depend on seeing the color.
     ctx.strokeStyle = colors.paper;
-    ctx.lineWidth = 0.13;
+    ctx.lineWidth = 0.12;
     ctx.beginPath();
-    if (state === "pass") {
-      ctx.moveTo(x + 0.27, y + 0.53);
-      ctx.lineTo(x + 0.44, y + 0.7);
-      ctx.lineTo(x + 0.74, y + 0.32);
-    } else {
-      ctx.moveTo(x + 0.26, y + 0.26);
-      ctx.lineTo(x + 0.74, y + 0.74);
-      ctx.moveTo(x + 0.74, y + 0.26);
-      ctx.lineTo(x + 0.26, y + 0.74);
-    }
+    ctx.moveTo(x + 0.34, y + 0.34);
+    ctx.lineTo(x + 0.66, y + 0.66);
+    ctx.moveTo(x + 0.66, y + 0.34);
+    ctx.lineTo(x + 0.34, y + 0.66);
     ctx.stroke();
   }
 }

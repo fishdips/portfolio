@@ -1,25 +1,50 @@
 "use client";
 
-import { useState } from "react";
-import { Mark } from "./bench/Mark";
+import { useEffect, useRef, useState } from "react";
+import { reducedMotion } from "@/lib/motion";
+import { Mark } from "./Mark";
 
-const start = [
-  { id: "TXN-0012", plan: "Monthly", approved: true },
-  { id: "TXN-0013", plan: "Annual", approved: false },
-  { id: "TXN-0014", plan: "Monthly", approved: false },
+const payments = [
+  { id: "TXN-0012", plan: "Monthly" },
+  { id: "TXN-0013", plan: "Annual" },
+  { id: "TXN-0014", plan: "Monthly" },
 ];
 
-/** The approval step from the ServiceNow app, small enough to try: nothing goes through until the manager says so. */
+/** The approval step from the ServiceNow app: nothing goes through until the manager signs off. Plays once. */
 export function Approval() {
-  const [rows, setRows] = useState(start);
-  const waiting = rows.filter((row) => !row.approved).length;
+  const ref = useRef<HTMLDivElement>(null);
+  const [approved, setApproved] = useState(payments.length);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || reducedMotion() || el.getBoundingClientRect().top < innerHeight * 0.8) return;
+    let timer = 0;
+    // Back to the start while it is still out of view.
+    setApproved(0);
+    const watch = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry.isIntersecting) return;
+        watch.disconnect();
+        let done = 0;
+        timer = window.setInterval(() => {
+          setApproved(++done);
+          if (done === payments.length) clearInterval(timer);
+        }, 650);
+      },
+      { threshold: 0.8 },
+    );
+    watch.observe(el);
+    return () => {
+      clearInterval(timer);
+      watch.disconnect();
+    };
+  }, []);
 
   return (
-    <div className="approval border-2 border-ink bg-paper">
+    <div ref={ref} className="approval shot">
       <table className="w-full text-left">
-        <caption className="border-b-2 border-ink px-[min(1rem,4vw)] py-3 text-left font-bold">
-          You are the manager.{" "}
-          <span role="status">{waiting ? `${waiting} waiting for you.` : "Nothing left to approve."}</span>
+        <caption className="px-[min(1.5rem,5vw)] py-4 text-left font-semibold">
+          Payments for the manager to sign
         </caption>
         <thead className="sr-only">
           <tr>
@@ -31,32 +56,19 @@ export function Approval() {
           </tr>
         </thead>
         <tbody>
-          {rows.map((row) => (
-            <tr key={row.id} className="border-b border-ink last:border-0">
-              <th scope="row" className="px-[min(1rem,4vw)] py-2 text-left font-semibold tabular-nums">
-                {row.id}
+          {payments.map((payment, i) => (
+            <tr key={payment.id} className="border-t border-line">
+              <th scope="row" className="approval-id h-16 px-[min(1.5rem,5vw)] py-2 text-left font-medium tabular-nums">
+                {payment.id}
               </th>
-              <td className="approval-plan px-2 py-2">{row.plan}</td>
-              <td className="h-15 w-[min(9rem,40vw)] px-[min(1rem,4vw)] py-2">
-                {row.approved ? (
-                  <span className="flex items-center justify-end gap-2 font-bold">
-                    <Mark pass /> Approved
+              <td className="approval-plan px-2 py-2 text-soft">{payment.plan}</td>
+              <td className="px-[min(1.5rem,5vw)] py-2">
+                <span className="approval-state" data-on={i < approved}>
+                  <span className="text-soft">Waiting</span>
+                  <span className="flex items-center gap-2 font-semibold">
+                    <Mark /> Approved
                   </span>
-                ) : (
-                  <button
-                    type="button"
-                    className="btn btn-line btn-small ml-auto flex"
-                    aria-label={`Approve ${row.id}`}
-                    onClick={(e) => {
-                      const table = e.currentTarget.closest("tbody");
-                      setRows(rows.map((r) => (r.id === row.id ? { ...r, approved: true } : r)));
-                      // This button goes away, so hand the keyboard to the next one.
-                      requestAnimationFrame(() => table?.querySelector("button")?.focus());
-                    }}
-                  >
-                    Approve
-                  </button>
-                )}
+                </span>
               </td>
             </tr>
           ))}

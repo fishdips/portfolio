@@ -1,26 +1,22 @@
 import { skills } from "@/content/profile";
-import { AreaResults } from "./bench/Results";
 
-/** Just the skills. The selection box reads the list line by line while you scroll. */
 export function Skills() {
   return (
-    <section id="skills" aria-labelledby="skills-title" className="field field-blue skills" data-box="skills">
+    <section id="skills" aria-labelledby="skills-title" className="section">
       <div className="wrap">
-        <h2 id="skills-title" className="display h-section" data-box="heading">
+        <h2 id="skills-title" className="title">
           Skills
         </h2>
-        <AreaResults area="skills" className="mt-8" />
-        <dl className="skill-list">
+        <dl className="mt-[clamp(2rem,4vw,3.5rem)] border-b border-line">
           {skills.map((group) => (
-            <div key={group.label} className="skill-row" data-stop="" data-stop-gap="0">
-              <dt>{group.label}</dt>
+            <div key={group.label} className="skill-row">
+              <dt className="text-soft">{group.label}</dt>
               <dd>
-                {group.items.map((item) => (
-                  <span key={item} className="skill">
-                    {/* The display face draws its plus signs too small to read. */}
-                    {item.split(/(\++)/).map((part, i) => (i % 2 ? <span key={i}>{part}</span> : part))}
-                  </span>
-                ))}
+                <ul className="skill-items">
+                  {group.items.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
               </dd>
             </div>
           ))}

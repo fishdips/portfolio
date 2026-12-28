@@ -4,7 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { sendMessage } from "@/app/actions";
 import type { ContactField, ContactState } from "@/lib/contact-schema";
 import { shake } from "@/lib/motion";
-import { Mark } from "./bench/Mark";
+import { Mark } from "./Mark";
 
 const fields: { name: ContactField; label: string; type: string; autoComplete: string; max: number }[] = [
   { name: "name", label: "Your name", type: "text", autoComplete: "name", max: 80 },
@@ -15,7 +15,7 @@ const fields: { name: ContactField; label: string; type: string; autoComplete: s
 const MIN_MESSAGE = 20;
 
 const input =
-  "w-full border-2 border-ink bg-paper px-4 py-3 text-base outline-offset-2 transition-colors duration-[var(--m-fast)] focus:bg-content/30 aria-[invalid=true]:border-fail";
+  "w-full rounded-[0.625rem] border border-edge bg-paper px-4 py-3 text-base outline-offset-1 aria-[invalid=true]:border-fail";
 
 export function ContactForm() {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
@@ -47,10 +47,12 @@ export function ContactForm() {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex items-start gap-3 border-2 border-ink bg-padding p-6">
-        <Mark pass />
+      <div role="status" className="flex items-start gap-3">
+        <span className="mt-0.5">
+          <Mark />
+        </span>
         <div>
-          <p className="text-lg font-bold leading-tight">Message sent</p>
+          <p className="text-lg font-semibold leading-tight">Message sent</p>
           <p className="mt-2">Thanks for writing. I&apos;ll reply to the email address you gave.</p>
         </div>
       </div>
@@ -65,7 +67,7 @@ export function ContactForm() {
     <form ref={formRef} action={submit} noValidate className="grid gap-5">
       {fields.map((f) => (
         <div key={f.name} className="grid gap-2">
-          <label htmlFor={`contact-${f.name}`} className="font-bold">
+          <label htmlFor={`contact-${f.name}`} className="font-semibold">
             {f.label}
           </label>
           <input
@@ -89,7 +91,7 @@ export function ContactForm() {
       ))}
 
       <div className="grid gap-2">
-        <label htmlFor="contact-message" className="font-bold">
+        <label htmlFor="contact-message" className="font-semibold">
           Message
         </label>
         <textarea
@@ -125,7 +127,7 @@ export function ContactForm() {
       </div>
 
       {state.status === "error" && (
-        <p role="alert" className="border-2 border-fail px-4 py-3 font-semibold text-fail">
+        <p role="alert" className="rounded-[0.625rem] border border-fail px-4 py-3 font-semibold text-fail">
           {state.message}
         </p>
       )}

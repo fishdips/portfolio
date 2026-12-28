@@ -33,38 +33,25 @@ Server Actions also reject requests from other origins, which protects the form 
 The rate limiter is kept in memory, so on Vercel each server instance counts separately. That's
 enough for a portfolio; a shared store such as Upstash Redis would make it global.
 
-## The idea: this page is under test
+## How the page works
 
-I build software and I test it, so the site does both to itself.
+It is made to be skimmed: who, what, resume and contact on the first screen, then one project at a time.
+There is nothing to learn or to play with. Each project shows its own point while you scroll past it.
 
-- **The first screen is a real box**, drawn the way a browser's inspector shows one: margin, border,
-  padding, content. It starts as a wireframe and builds itself in about a second (CSS only, in
-  `src/app/scenes.css`).
-- **One blue in six tones, and red only when something is broken** (`src/app/globals.css`).
-- **One selection box travels the whole page** (`src/components/Selector.tsx`, its arithmetic in
-  `src/lib/scenes/selector.ts`). It starts around "break it.", frames each project, reads the skills
-  line by line and ends on the contact form. Anything with a `data-stop` is one of its stops.
-- **18 real checks run in the visitor's browser** (`src/lib/bench/checks.ts`). They measure text
-  contrast, button sizes, links, form labels, headings and more on the live page.
-- **Visitors can break it.** Pull "break it." out of the headline, fade the intro or shrink the work
-  button. The matching check fails and a bug report opens along the bottom of the window, like a
-  browser's inspector. "Repair and retest" puts everything back. The resume button and the contact form
-  can't be broken, and the report stays clear of the resume button on normal phone and laptop screens.
-- **Finished / Under test**, in the header, switches every page between the portfolio and its
-  measurements.
-- **AERCS** (`src/components/AercsStory.tsx`) is told the way it was made: a wireframe, the finished
-  screen, 153 of 162 test cases passing, then all 162. The wireframe is drawn from the measured
-  positions of everything on the real screen (`src/content/aercs-screen.ts`). The totals are real;
-  which squares fail is only for show.
-- **Every project has something to try**: pull a VaultTech vault to its date, play and move discbar,
-  resize Kapé Kanto from a phone to a laptop, approve a payment in Gym Management.
-- **The page ends with its own result** (`src/components/Verdict.tsx`): it runs all 18 checks and says
-  what passed, or what the visitor left broken.
+- **AERCS** (`src/components/AercsStory.tsx`) is told the way it was made. Its screen stays in place and
+  goes from wireframe to finished app to tested: 153 of 162 test cases pass, then all 162. The wireframe
+  is drawn from the measured positions of everything on the real screen (`src/content/aercs-screen.ts`),
+  and `timeline()` in `src/lib/scenes/aercs.ts` decides what belongs to which scroll position. The totals
+  are real; which squares fail is only for show.
+- **VaultTech** counts down 30 days and hands its files over. **Kapé Kanto**'s window opens from a phone
+  to a laptop. **discbar** plays while it is in view, with its own pause button, and makes no sound.
+  **Gym Management** gets its payments signed.
+- Scenes that follow the scroll share one small helper, `src/lib/scroll.ts`. No animation library is used.
+- White, one navy, one blue. Red only marks a failed test (`src/app/globals.css`).
 
 The pictures in `public/work` are screenshots of the real apps; AERCS, VaultTech and discbar show sample
-data. On the page, discbar is redrawn at its real size and makes no sound. No animation library is used.
-
-With **reduced motion** or without JavaScript, everything shows its finished state.
+data. With **reduced motion** or without JavaScript, everything shows its finished state, and the AERCS
+texts become a plain list. The same happens when very large text doesn't fit next to the screen.
 
 ## Contact form setup
 
