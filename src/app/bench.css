@@ -64,9 +64,10 @@
   width: 1.375rem;
   height: 1.375rem;
   background: var(--color-pass);
-  color: var(--color-paper);
+  color: var(--mark, #ffffff);
 }
 .mark[data-pass="false"] {
+  color: #ffffff;
   background: var(--color-fail);
 }
 .mark[data-pass="wait"] {
@@ -128,7 +129,7 @@
 }
 /* Pictures keep their own colors, and so does what a section holds: only their edge is drawn. */
 .box[data-hollow="true"] {
-  outline: 3px solid var(--color-content);
+  outline: 3px solid var(--color-mid);
   outline-offset: -3px;
 }
 /* In the opening, which is already painted in these colors, a plain line is enough. */
@@ -140,16 +141,15 @@
   display: none;
 }
 .box-margin {
-  border-color: var(--color-margin);
-  opacity: 0.75;
+  border-color: #cddff7;
 }
 .box-padding {
   inset: 0;
-  border-color: var(--color-padding);
+  border-color: var(--color-mid);
 }
 .box-content {
   border: 0 !important;
-  background: var(--color-content);
+  background: var(--color-sky);
 }
 .box-name {
   position: absolute;
@@ -181,14 +181,6 @@
   }
 }
 
-/* Under test, sections take off their color, so the only colors left are the measured boxes. */
-.field {
-  transition: background-color var(--m-slow) var(--m-out);
-}
-[data-mode="test"] .field {
-  background-color: var(--color-paper);
-}
-
 /* The line that crosses the screen while the checks run. */
 .sweep {
   position: fixed;
@@ -205,14 +197,77 @@
   }
 }
 
+/* ---------- The selection box ----------
+   One box travels through the whole page while you scroll. At a stop it is moved into the thing it
+   selects, so it stays exactly in place there, also when that thing is pinned, dragged or resized. */
+.sel {
+  position: absolute;
+  z-index: 5;
+  border: 2px solid var(--sel);
+  pointer-events: none;
+  transition: border-color var(--m-base) var(--m-out);
+}
+.sel[data-moving] {
+  z-index: 32;
+  background: color-mix(in srgb, var(--sel) 9%, transparent);
+  will-change: translate, width, height;
+}
+.sel > i {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: -5.5px;
+  background: var(--sel);
+  transition: background-color var(--m-base) var(--m-out);
+}
+.sel > i:nth-of-type(1) {
+  inset: 0 auto auto 0;
+}
+.sel > i:nth-of-type(2) {
+  inset: 0 0 auto auto;
+}
+.sel > i:nth-of-type(3) {
+  inset: auto 0 0 auto;
+}
+.sel > i:nth-of-type(4) {
+  inset: auto auto 0 0;
+}
+.sel-tag {
+  position: absolute;
+  bottom: calc(100% + 0.45rem);
+  left: -2px;
+  padding: 0.15rem 0.45rem;
+  background: var(--sel);
+  color: var(--mark, #ffffff);
+  font: 650 0.8125rem/1.35 var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  white-space: nowrap;
+  transition: background-color var(--m-base) var(--m-out);
+}
+.sel[data-tag="below"] .sel-tag {
+  top: calc(100% + 0.45rem);
+  bottom: auto;
+}
+.sel-tag:empty {
+  display: none;
+}
+[data-stop] {
+  position: relative;
+}
+[data-failing] {
+  --sel: var(--color-fail);
+}
+
 /* ---------- Drag handles ---------- */
 .handle {
   position: absolute;
   z-index: 35;
   width: 1.125rem;
   height: 1.125rem;
-  background: var(--color-ink);
-  border: 2px solid var(--color-paper);
+  background: var(--color-navy);
+  border: 2px solid #ffffff;
+  cursor: grab;
   touch-action: none;
   transition: scale var(--m-fast) var(--m-out);
 }
@@ -239,11 +294,14 @@
 .handle:active {
   scale: 1.25;
 }
+.handle:active {
+  cursor: grabbing;
+}
 .handle-tip {
   position: absolute;
   padding: 0.2rem 0.5rem;
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-navy);
+  color: #ffffff;
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 600;

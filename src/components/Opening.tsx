@@ -8,12 +8,15 @@ import { Handle } from "./bench/Handle";
 import { OpeningResults } from "./bench/Results";
 
 /**
- * The first screen is one real box: orange margin, yellow border, green padding, blue content.
+ * The first screen is one real box: navy margin, blue border, lighter padding, sky blue content.
+ * While something in it is broken, its border turns red.
  * Visitors can pull its headline apart, fade its intro and shrink its work button, and the
  * page's own checks notice. The resume button can't be broken.
  */
 export function Opening() {
-  const { breaks, setBreak } = useBench();
+  const { breaks, setBreak, results } = useBench();
+  const failing = (id: string) => (results.get(id)?.pass === false ? "" : undefined);
+  const broken = ["headline-fits", "intro-contrast", "button-size"].some((id) => failing(id) === "");
   const boxRef = useRef<HTMLDivElement>(null);
   const wordRef = useRef<HTMLSpanElement>(null);
   const [rest, setRest] = useState(320); // the word's width when nobody has pulled it
@@ -27,7 +30,7 @@ export function Opening() {
     if (!box || !word || !whole) return;
     const measure = () => {
       const { left, right, width } = word.getBoundingClientRect();
-      const edge = document.documentElement.clientWidth - 18; // the handle stays in reach
+      const edge = document.documentElement.clientWidth * 0.985 - 14; // the handle stays in reach
       setRest(width);
       setRoom(Math.max((edge - left) / width - 1, 0.1));
       setTravel(Math.max(edge - right, 40));
@@ -44,7 +47,7 @@ export function Opening() {
   const percent = (v: number) => `${Math.round(v * 100)}%`;
 
   return (
-    <section id="top" aria-labelledby="headline" className="opening">
+    <section id="top" aria-labelledby="headline" className="opening" data-broken={broken || undefined}>
       <div className="opening-frame">
         <div ref={boxRef} className="opening-box" data-t="opening-box">
           <h1 id="headline" className="display opening-headline">
@@ -54,6 +57,9 @@ export function Opening() {
               <span
                 ref={wordRef}
                 className="grab"
+                data-stop=""
+                data-stop-gap="0"
+                data-failing={failing("headline-fits")}
                 data-t="break-it"
                 data-box="word"
                 data-box-line="below"
@@ -84,7 +90,7 @@ export function Opening() {
                 data-box-line=""
                 data-did={breaks.fade ? `Faded the intro by ${percent(breaks.fade)}.` : undefined}
                 style={{
-                  color: `color-mix(in srgb, var(--color-ink), var(--color-content) ${breaks.fade * 94}%)`,
+                  color: `color-mix(in srgb, var(--color-ink), var(--color-sky) ${breaks.fade * 94}%)`,
                 }}
               >
                 {profile.intro}

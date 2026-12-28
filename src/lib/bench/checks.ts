@@ -170,15 +170,15 @@ export const checks: Check[] = [
     },
   },
   {
-    id: "skills-used",
+    id: "skills-once",
     area: "skills",
-    name: "Ticked skills name a real project",
-    expected: "Every tick points to a project on this page.",
+    name: "No skill is listed twice",
+    expected: "Every skill appears once.",
     run() {
-      const ticks = all("[data-skill-project]");
-      if (!ticks.length) return null;
-      const real = ticks.filter((t) => document.getElementById(t.dataset.skillProject ?? "")).length;
-      return { pass: real === ticks.length, actual: `${real} of ${ticks.length} ticks` };
+      const names = all(".skill").map((el) => el.textContent?.trim().toLowerCase());
+      if (!names.length) return null;
+      const twice = names.length - new Set(names).size;
+      return { pass: twice === 0, actual: twice ? `${twice} listed twice` : `${names.length} skills` };
     },
   },
   {

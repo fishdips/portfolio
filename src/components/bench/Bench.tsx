@@ -4,6 +4,7 @@ import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { runChecks, type Result } from "@/lib/bench/checks";
 import { reducedMotion } from "@/lib/motion";
+import { Selector } from "../Selector";
 import { BoxLayer } from "./BoxLayer";
 import { BugReport } from "./BugReport";
 
@@ -21,6 +22,8 @@ type Bench = {
   setBreak: (name: keyof Breaks, value: number) => void;
   /** Puts everything back, then runs every check again. */
   retest: () => void;
+  /** Runs all the checks without putting the page under test, for the results at the end. */
+  checkAll: () => Promise<void>;
 };
 
 const BenchContext = createContext<Bench | null>(null);
@@ -34,11 +37,15 @@ export function useBench(): Bench {
 const same = (a: ReadonlyMap<string, Result>, b: ReadonlyMap<string, Result>) =>
   a.size === b.size && [...b].every(([id, r]) => a.get(id)?.actual === r.actual && a.get(id)?.did === r.did);
 
-/** Resolves once the fonts are in and the opening has finished building itself, so checks measure the real page. */
+/**
+ * Resolves once the fonts are in, the opening has finished building itself and no color is halfway
+ * through a change, so checks measure the real page.
+ */
 async function built() {
   await document.fonts.ready;
-  const moving = document.querySelector(".opening")?.getAnimations({ subtree: true }) ?? [];
-  await Promise.all(moving.map((animation) => animation.finished.catch(() => null)));
+  const opening = document.querySelector(".opening")?.getAnimations({ subtree: true }) ?? [];
+  const changing = document.getAnimations().filter((animation) => animation instanceof CSSTransition);
+  await Promise.all([...opening, ...changing].map((animation) => animation.finished.catch(() => null)));
   document.documentElement.dataset.built = "";
 }
 
@@ -50,6 +57,7 @@ export function TestBench({ children }: { children: React.ReactNode }) {
   const [breaks, setBreaks] = useState(UNBROKEN);
   const [sweep, setSweep] = useState(0);
   const [round, setRound] = useState(0);
+  const [wide, setWide] = useState(false); // all checks have been asked for on this page, not just the opening's
   const mending = useRef(0);
 
   const keep = useCallback((found: Map<string, Result>, fresh = false) => {
@@ -59,19 +67,21 @@ export function TestBench({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  // A new page starts whole. The opening's checks run at once, the rest when the site goes under test.
+  // A new page starts whole. The opening's checks run at once, the rest when the site goes under
+  // test or the visitor reaches the results at the end.
   const [lastPath, setLastPath] = useState(path);
   if (path !== lastPath) {
     setLastPath(path);
     setBreaks(UNBROKEN);
     setResults(new Map());
+    setWide(mode === "test");
   }
 
   useEffect(() => {
     document.documentElement.dataset.mode = mode;
     let current = true;
     void built()
-      .then(() => runChecks((check) => mode === "test" || check.area === "opening"))
+      .then(() => runChecks((check) => wide || check.area === "opening"))
       .then(async (found) => {
         // The slow checks ask the server. Whatever was dragged in the meantime is measured again.
         const now = await runChecks((check) => !check.slow && check.area === "opening");
@@ -80,7 +90,7 @@ export function TestBench({ children }: { children: React.ReactNode }) {
     return () => {
       current = false;
     };
-  }, [mode, path, round, keep]);
+  }, [mode, wide, path, round, keep]);
 
   // While something is being dragged, measure again on every frame it changed.
   useEffect(() => {
@@ -100,7 +110,7 @@ export function TestBench({ children }: { children: React.ReactNode }) {
     const measure = () => {
       clearTimeout(timer);
       timer = window.setTimeout(() => {
-        void runChecks((check) => !check.slow && (mode === "test" || check.area === "opening")).then((f) => keep(f));
+        void runChecks((check) => !check.slow && (wide || check.area === "opening")).then((f) => keep(f));
       }, 150);
     };
     addEventListener("resize", measure);
@@ -108,11 +118,13 @@ export function TestBench({ children }: { children: React.ReactNode }) {
       clearTimeout(timer);
       removeEventListener("resize", measure);
     };
-  }, [mode, keep]);
+  }, [wide, keep]);
 
   const changeMode = useCallback((next: Mode) => {
     setMode(next);
-    if (next === "test") setSweep((n) => n + 1);
+    if (next !== "test") return;
+    setWide(true);
+    setSweep((n) => n + 1);
   }, []);
 
   const setBreak = useCallback((name: keyof Breaks, value: number) => {
@@ -140,9 +152,15 @@ export function TestBench({ children }: { children: React.ReactNode }) {
     mending.current = requestAnimationFrame(step);
   }, [breaks]);
 
+  const checkAll = useCallback(async () => {
+    await built();
+    keep(await runChecks());
+    setWide(true);
+  }, [keep]);
+
   const bench = useMemo(
-    () => ({ mode, setMode: changeMode, results, breaks, setBreak, retest }),
-    [mode, changeMode, results, breaks, setBreak, retest],
+    () => ({ mode, setMode: changeMode, results, breaks, setBreak, retest, checkAll }),
+    [mode, changeMode, results, breaks, setBreak, retest, checkAll],
   );
 
   return (
@@ -150,6 +168,7 @@ export function TestBench({ children }: { children: React.ReactNode }) {
       <div className="relative">
         {children}
         {mode === "test" && <BoxLayer key={path} sweep={sweep} />}
+        <Selector />
       </div>
       {mode === "test" && <span key={sweep} aria-hidden="true" className="sweep" />}
       <BugReport />

@@ -1,13 +1,7 @@
 import Link from "next/link";
 import { profile } from "@/content/profile";
 import { ModeSwitch } from "./bench/ModeSwitch";
-
-const nav = [
-  { href: "/#work", label: "Work" },
-  { href: "/#skills", label: "Skills" },
-  { href: "/#certificates", label: "Certificates" },
-  { href: "/#contact", label: "Contact" },
-];
+import { SiteNav } from "./SiteNav";
 
 export function SiteHeader() {
   return (
@@ -18,15 +12,7 @@ export function SiteHeader() {
         </Link>
         <ModeSwitch />
       </div>
-      <nav aria-label="Sections" className="site-nav">
-        <ul>
-          {nav.map((item) => (
-            <li key={item.href}>
-              <Link href={item.href}>{item.label}</Link>
-            </li>
-          ))}
-        </ul>
-      </nav>
+      <SiteNav />
     </header>
   );
 }

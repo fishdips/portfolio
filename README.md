@@ -37,9 +37,13 @@ enough for a portfolio; a shared store such as Upstash Redis would make it globa
 
 I build software and I test it, so the site does both to itself.
 
-- **The first screen is a real box**, in the colors a browser's inspector uses: orange margin, yellow
-  border, green padding, blue content. It starts as a wireframe and builds itself in about a second
-  (CSS only, in `src/app/scenes.css`).
+- **The first screen is a real box**, drawn the way a browser's inspector shows one: margin, border,
+  padding, content. It starts as a wireframe and builds itself in about a second (CSS only, in
+  `src/app/scenes.css`).
+- **One blue in six tones, and red only when something is broken** (`src/app/globals.css`).
+- **One selection box travels the whole page** (`src/components/Selector.tsx`, its arithmetic in
+  `src/lib/scenes/selector.ts`). It starts around "break it.", frames each project, reads the skills
+  line by line and ends on the contact form. Anything with a `data-stop` is one of its stops.
 - **18 real checks run in the visitor's browser** (`src/lib/bench/checks.ts`). They measure text
   contrast, button sizes, links, form labels, headings and more on the live page.
 - **Visitors can break it.** Pull "break it." out of the headline, fade the intro or shrink the work
@@ -52,9 +56,13 @@ I build software and I test it, so the site does both to itself.
   screen, 153 of 162 test cases passing, then all 162. The wireframe is drawn from the measured
   positions of everything on the real screen (`src/content/aercs-screen.ts`). The totals are real;
   which squares fail is only for show.
+- **Every project has something to try**: pull a VaultTech vault to its date, play and move discbar,
+  resize Kapé Kanto from a phone to a laptop, approve a payment in Gym Management.
+- **The page ends with its own result** (`src/components/Verdict.tsx`): it runs all 18 checks and says
+  what passed, or what the visitor left broken.
 
-The pictures in `public/work` are screenshots of the real apps; AERCS and VaultTech show sample data. discbar is redrawn at its real size and makes
-no sound. No animation library is used.
+The pictures in `public/work` are screenshots of the real apps; AERCS, VaultTech and discbar show sample
+data. On the page, discbar is redrawn at its real size and makes no sound. No animation library is used.
 
 With **reduced motion** or without JavaScript, everything shows its finished state.
 

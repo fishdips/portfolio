@@ -11,7 +11,7 @@ export const profile = {
   /** The headline ends with the words visitors can grab. */
   headline: { start: "I build the app, then I try to", grab: "break it." },
   intro:
-    "I'm a final-year IT student in Cebu, looking for an internship in software development, software testing or data analytics.",
+    "I'm Jay-Z Olimba, a final-year IT student in Cebu, looking for an internship in software development, software testing or data analytics.",
   location: "Cebu, Philippines",
   email: "olimbajayz789@gmail.com",
   // Phone-free copy of the resume, served from public/.
@@ -40,8 +40,8 @@ export type Project = {
   /** "My part" on the project page. */
   myRole: string;
   points: string[];
-  /** The field color, named after the inspector's boxes. */
-  color: "content" | "padding" | "margin" | "border";
+  /** The ground its page stands on. */
+  field: "sky" | "navy" | "blue" | "mist";
   links: { label: string; href: string }[];
   pictures: Picture[];
 };
@@ -67,29 +67,43 @@ export const projects: Project[] = [
     myRole:
       "I designed the wireframes and built the MVP that the rest of the system grew from: the first React frontend and Spring Boot REST API, with sign-in, user roles and user management. I set up the database and file storage on Supabase and prepared the backend for hosting on Render. I validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
     points: [],
-    color: "content",
+    field: "mist",
     links: [{ label: "See the code", href: "https://github.com/fishdips/AERCS" }],
     pictures: [
       {
-        src: "/work/aercs-repository.webp",
+        src: "/work/aercs/repository.webp",
         width: 2000,
         height: 1250,
-        alt: "The AERCS repository: a table of evidence files with their activity, office, accreditation area and type, and filters on the left.",
+        alt: "The AERCS repository in cream and blue: a table of evidence files with their activity, office, accreditation area and type, and filters on the left.",
         caption: "The repository, where staff search and reuse evidence. Sample data.",
       },
       {
-        src: "/work/aercs-dashboard.webp",
+        src: "/work/aercs/dashboard.webp",
         width: 1600,
         height: 1000,
         alt: "The AERCS dashboard with totals for activities and evidence, the most referenced files, and activities with missing details.",
         caption: "The dashboard points out missing details and access that is about to expire. Sample data.",
       },
       {
-        src: "/work/aercs-activity.webp",
+        src: "/work/aercs/activity.webp",
         width: 1600,
         height: 1000,
         alt: "The first of three steps for adding evidence: a form with the activity's title, type, date, accreditation area and academic year.",
         caption: "Adding evidence takes three steps, starting with the activity. Sample data.",
+      },
+      {
+        src: "/work/aercs/notifications.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The AERCS notifications page: new files uploaded, a new version of a file, and evidence tagged for this office.",
+        caption: "Notifications tell each office what happened to its evidence. Sample data.",
+      },
+      {
+        src: "/work/aercs/activities.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The list of activities with a search box, five filters and a table of titles, types, offices and dates.",
+        caption: "Every activity that evidence belongs to, with filters. Sample data.",
       },
     ],
   },
@@ -116,7 +130,7 @@ export const projects: Project[] = [
       "Built an admin page with totals, users and a way to release a vault by hand.",
       "Designed the architecture, activity and use-case diagrams, and presented the full technical design.",
     ],
-    color: "padding",
+    field: "navy",
     links: [],
     pictures: [
       {
@@ -164,9 +178,24 @@ export const projects: Project[] = [
       "Grows into a 32-band audio visualizer while music plays, fed from PipeWire / PulseAudio.",
       "Fixed a bug where QML objects reached C++ as QJSValue and every play request was sent without its body.",
     ],
-    color: "margin",
+    field: "sky",
     links: [],
-    pictures: [],
+    pictures: [
+      {
+        src: "/work/discbar-lyrics.webp",
+        width: 1776,
+        height: 534,
+        alt: "discbar playing a song, with a card on its right that shows the lyrics and lights the line being sung.",
+        caption: "The lyrics card follows the song line by line. Sample song and cover.",
+      },
+      {
+        src: "/work/discbar-library.webp",
+        width: 960,
+        height: 1674,
+        alt: "discbar with its library open: a list of albums, one of them unfolded to show its songs.",
+        caption: "The library: open an album and pick a song. Sample albums.",
+      },
+    ],
   },
   {
     slug: "kape-kanto",
@@ -190,7 +219,7 @@ export const projects: Project[] = [
       "Cancelling an order returns its stock exactly once.",
       "Only admins can open admin pages, and sign-in and checkout are limited to 5 tries per 15 minutes.",
     ],
-    color: "border",
+    field: "mist",
     links: [
       { label: "Visit the store", href: "https://cubetech-store.vercel.app" },
       { label: "See the code", href: "https://github.com/fishdips/cubetech-store" },
@@ -238,33 +267,28 @@ export const projects: Project[] = [
       "Built the manager approval flow for transactions.",
       "Worked through ServiceNow developer labs: Business Rules, Client Scripts, Database Views, Update Sets, and a dashboard with scheduled PDF export.",
     ],
-    color: "content",
+    field: "blue",
     links: [],
     pictures: [],
   },
 ];
 
-/** `in` lists the projects (by slug) that really use the skill. */
-export type Skill = { name: string; in: string[] };
-
-export const skills: Skill[] = [
-  { name: "Java and Spring Boot", in: ["aercs", "vaulttech"] },
-  { name: "React", in: ["aercs", "vaulttech", "kape-kanto"] },
-  { name: "JavaScript", in: ["aercs", "vaulttech", "gym-management"] },
-  { name: "Kotlin", in: ["vaulttech"] },
-  { name: "C++", in: ["discbar"] },
-  { name: "REST APIs", in: ["aercs", "vaulttech", "discbar"] },
-  { name: "PostgreSQL and Supabase", in: ["aercs", "vaulttech", "kape-kanto"] },
-  { name: "ServiceNow", in: ["gym-management"] },
-  { name: "Test case design and execution", in: ["aercs"] },
-  { name: "Usability evaluation (GQM, ISO 9241-11)", in: ["aercs"] },
-];
-
-/** Skills without a project on this page, so nothing looks more proven than it is. */
-export const otherSkills: { label: string; items: string[] }[] = [
-  { label: "Testing", items: ["Test management", "Defect tracking", "Testiny", "Bugasura"] },
+export const skills: { label: string; items: string[] }[] = [
+  { label: "Languages", items: ["Java", "JavaScript", "Kotlin", "C++", "C", "SQL"] },
+  { label: "Frameworks", items: ["Spring Boot", "React", "REST APIs", "ServiceNow"] },
+  {
+    label: "Testing",
+    items: [
+      "Test case design and execution",
+      "Test management",
+      "Defect tracking",
+      "Usability evaluation",
+      "Testiny",
+      "Bugasura",
+    ],
+  },
+  { label: "Data", items: ["PostgreSQL", "Supabase", "MySQL", "Excel", "Data cleaning and reporting"] },
   { label: "Cloud", items: ["AWS RDS", "Auto Scaling", "Elastic Load Balancing", "Secrets Manager", "Render"] },
-  { label: "Languages and data", items: ["C", "SQL", "MySQL", "Excel", "Data cleaning and reporting"] },
   { label: "Systems and security", items: ["Linux", "Windows", "VirtualBox", "Kali Linux", "Metasploit"] },
   { label: "Tools", items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code", "draw.io"] },
 ];

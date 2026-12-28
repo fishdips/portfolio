@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { ViewTransition } from "react";
 import { Approval } from "@/components/Approval";
 import { AreaResults } from "@/components/bench/Results";
 import { Cases } from "@/components/Cases";
@@ -33,27 +34,24 @@ export async function generateMetadata({ params }: PageProps<"/work/[slug]">): P
 
 const { total, passedFirst, failedFirst } = aercsTests;
 
-const fields = {
-  content: "bg-content",
-  padding: "bg-padding",
-  margin: "bg-margin",
-  border: "bg-border",
-};
-
 export default async function ProjectPage({ params }: PageProps<"/work/[slug]">) {
   const { slug } = await params;
   const index = projects.findIndex((p) => p.slug === slug);
   if (index < 0) notFound();
   const project = projects[index];
   const next = projects[(index + 1) % projects.length];
-  const [cover, ...more] = project.pictures;
+  // discbar opens with the player itself, so all of its pictures come later.
+  const cover = slug === "discbar" ? undefined : project.pictures[0];
+  const more = cover ? project.pictures.slice(1) : project.pictures;
 
   return (
     <article>
-      <header className={`field ${fields[project.color]}`} data-box="header">
+      <header className={`field field-${project.field}`} data-box="header">
         <div className="wrap pb-[clamp(2rem,4vw,3.5rem)] pt-[clamp(2.5rem,6vw,5rem)]">
           <h1 className="display text-[clamp(min(3rem,11.5vw),9vw,8rem)]" data-box="heading">
-            {project.name}
+            <span className="inline-block" data-stop="" data-stop-gap="6">
+              {project.name}
+            </span>
           </h1>
           <div className="mt-8 grid gap-x-16 gap-y-8 lg:grid-cols-[1.4fr_1fr]">
             <div>
@@ -98,33 +96,43 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
       <div className="wrap py-[clamp(2.5rem,6vw,5rem)]">
         {cover && (
           <figure>
-            <Image
-              src={cover.src}
-              width={cover.width}
-              height={cover.height}
-              alt={cover.alt}
-              sizes="(width >= 90rem) 84rem, 94vw"
-              className="h-auto w-full border-2 border-ink"
-              preload
-              data-box="screenshot"
-            />
+            <ViewTransition name={`picture-${project.slug}`} share="morph" default="none">
+              <div data-stop={project.name}>
+                <Image
+                  src={cover.src}
+                  width={cover.width}
+                  height={cover.height}
+                  alt={cover.alt}
+                  sizes="(width >= 90rem) 84rem, 94vw"
+                  className="h-auto w-full border-2 border-ink"
+                  preload
+                  data-box="screenshot"
+                />
+              </div>
+            </ViewTransition>
             <figcaption className="mt-3">{cover.caption}</figcaption>
           </figure>
         )}
         {project.slug === "discbar" && (
           <figure>
-            <div className="field border-2 border-ink bg-margin">
-              <Discbar />
-            </div>
+            <ViewTransition name={`picture-${project.slug}`} share="morph" default="none">
+              <div className="field field-sky border-2 border-ink">
+                <Discbar />
+              </div>
+            </ViewTransition>
             <figcaption className="mt-3">
-              Drawn for this page at its real size, 320 × 134 pixels. Press play, or drag it anywhere.
+              Redrawn dot for dot from the app, at its real size of 320 × 134 pixels. Press play, or drag it anywhere.
             </figcaption>
           </figure>
         )}
         {project.slug === "gym-management" && (
-          <div className="max-w-2xl" data-box="table">
-            <Approval />
-            <p className="mt-3">A small copy of the approval step, to try here. The real one runs on ServiceNow.</p>
+          <div className="max-w-2xl">
+            <ViewTransition name={`picture-${project.slug}`} share="morph" default="none">
+              <div data-box="table" data-stop="Payments">
+                <Approval />
+              </div>
+            </ViewTransition>
+            <p className="mt-4">A small copy of the approval step, to try here. The real one runs on ServiceNow.</p>
           </div>
         )}
 
@@ -199,16 +207,18 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         {more.length > 0 && (
           <div className="mt-[clamp(3rem,6vw,5rem)] grid items-start gap-10 md:grid-cols-2">
             {more.map((picture) => (
-              <figure key={picture.src} className={picture.height > picture.width ? "max-w-72" : ""}>
-                <Image
-                  src={picture.src}
-                  width={picture.width}
-                  height={picture.height}
-                  alt={picture.alt}
-                  sizes="(width >= 48rem) 45vw, 94vw"
-                  className="h-auto w-full border-2 border-ink"
-                  data-box="screenshot"
-                />
+              <figure key={picture.src} className={picture.height > picture.width ? "max-w-80" : ""}>
+                <div data-stop="">
+                  <Image
+                    src={picture.src}
+                    width={picture.width}
+                    height={picture.height}
+                    alt={picture.alt}
+                    sizes="(width >= 48rem) 45vw, 94vw"
+                    className="h-auto w-full border-2 border-ink"
+                    data-box="screenshot"
+                  />
+                </div>
                 <figcaption className="mt-3">{picture.caption}</figcaption>
               </figure>
             ))}
@@ -218,9 +228,9 @@ export default async function ProjectPage({ params }: PageProps<"/work/[slug]">)
         <AreaResults area="page" className="mt-4" />
       </div>
 
-      <nav aria-label="More projects" className={`field ${fields[next.color]} border-t-2 border-ink`}>
+      <nav aria-label="More projects" className={`field field-${next.field}`}>
         <Link href={`/work/${next.slug}`} className="wrap group block py-[clamp(2rem,5vw,4rem)]">
-          <span className="display h-section block">
+          <span className="display h-section inline-block" data-stop="" data-stop-gap="10">
             Next: <span className="underline-offset-8 group-hover:underline">{next.name}</span>
           </span>
         </Link>

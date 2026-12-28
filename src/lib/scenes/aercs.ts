@@ -39,11 +39,16 @@ export function countAt(at: number): Record<CaseState, number> {
 
 export const colors = {
   paper: "#ffffff",
-  ink: "#0f1420",
+  ink: "#0d1838",
   bar: "#a9d1f7",
-  pass: "#0b5a35",
-  fail: "#c4200f",
+  pass: "#0b47c2",
+  fail: "#cf2a0e",
 };
+
+/** The app's own creams, in the order its panels appear in screenBoxes. They are painted before the pieces land. */
+const ground = "#ede8e1";
+const panels = ["#ede8e1", "#e3dccf", "#f7f4ef", "#fcfaf7", "#fcfaf7", "#f3efe8"];
+const panelColor = new Map(screenBoxes.filter((box) => box[4] === 0).map((box, i) => [box, panels[i] ?? ground]));
 
 // Top to bottom, the order you would sketch them in. Panels first: they sit behind the rest.
 const sketch = screenBoxes
@@ -78,13 +83,26 @@ export function drawScreen(canvas: HTMLCanvasElement, picture: HTMLImageElement,
 
   ctx.fillStyle = colors.paper;
   ctx.fillRect(0, 0, SCREEN.w, SCREEN.h);
+  const painted = smooth(built / 0.3);
+  if (painted) {
+    ctx.globalAlpha = painted;
+    ctx.fillStyle = ground;
+    ctx.fillRect(0, 0, SCREEN.w, SCREEN.h);
+    ctx.globalAlpha = 1;
+  }
 
-  sketch.forEach(([x, y, w, h, kind], i) => {
+  sketch.forEach((box, i) => {
+    const [x, y, w, h, kind] = box;
     const place = i / sketch.length;
     const sketched = clamp((drawn - place * 0.75) / 0.25);
     if (!sketched) return;
     const landed = kind === 0 ? 0 : smooth((built - place * 0.65) / 0.25);
 
+    if (kind === 0 && painted) {
+      ctx.globalAlpha = painted;
+      ctx.fillStyle = panelColor.get(box) ?? ground;
+      ctx.fillRect(x, y, w, h);
+    }
     if (landed < 1) {
       ctx.globalAlpha = 1 - landed;
       ctx.strokeStyle = colors.ink;

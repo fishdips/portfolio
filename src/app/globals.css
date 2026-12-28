@@ -3,20 +3,52 @@
 @import "./scenes.css";
 
 /* ---------- Design tokens ----------
-   The four fields are the colors a browser's inspector paints over a page:
-   content blue, padding green, border yellow and margin orange. */
+   One family of blue in six steps, from the browser inspector's own highlight blue down to navy.
+   Red has a single job: something on this page is broken. */
 @theme {
   --color-paper: #ffffff;
-  --color-ink: #0f1420;
-  --color-soft: #3d4657; /* secondary text: 4.5 to 1 or better on every field */
-  --color-content: #a9d1f7;
-  --color-padding: #93cf86;
-  --color-border: #ffe07a;
-  --color-margin: #f7ab57;
-  --color-pass: #0b5a35;
-  --color-fail: #c4200f;
+  --color-mist: #e8f1fc;
+  --color-sky: #a9d1f7;
+  --color-mid: #5c9bea;
+  --color-blue: #0b47c2;
+  --color-navy: #0d1838;
+  --color-ink: #0d1838;
+  --color-soft: #3b4a6b; /* secondary text: 4.5 to 1 or better on every light field */
+  --color-pass: #0b47c2;
+  --color-fail: #cf2a0e;
   --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
   --font-display: var(--font-anybody), var(--font-mona), sans-serif;
+}
+
+/* ---------- Fields ----------
+   A section's ground. The dark ones swap ink and paper, so everything inside follows by itself.
+   Under test, sections take off their color: the only colors left are the measured boxes. */
+.field {
+  color: var(--color-ink);
+  background-color: var(--color-paper);
+}
+html:not([data-mode="test"]) {
+  .field-mist {
+    background-color: var(--color-mist);
+  }
+  .field-sky {
+    background-color: var(--color-sky);
+  }
+  .field-navy,
+  .field-blue {
+    --color-ink: #ffffff;
+    --color-paper: #0d1838;
+    --color-soft: #c6d8f2;
+    --color-pass: #a9d1f7;
+    --sel: #a9d1f7;
+    --mark: #0d1838;
+  }
+  .field-blue {
+    --color-paper: #0b47c2;
+    --color-soft: #dbe8fb;
+    --sel: #ffffff;
+    --mark: #0b47c2;
+  }
 }
 
 :root {
@@ -28,6 +60,8 @@
   --m-base: 200ms;
   --m-slow: 360ms;
   --m-move: 1;
+  /* The selection box: blue on light fields, light on dark ones, red around something broken. */
+  --sel: #0b47c2;
 }
 @media (prefers-reduced-motion: reduce) {
   :root {
@@ -45,7 +79,7 @@ html {
   background: var(--color-paper);
   color: var(--color-ink);
   scroll-padding-top: 5rem;
-  scrollbar-color: var(--color-ink) var(--color-content);
+  scrollbar-color: var(--color-blue) var(--color-mist);
 }
 body {
   font-family: var(--font-sans);
@@ -54,8 +88,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
-  background: var(--color-ink);
-  color: var(--color-border);
+  background: var(--color-blue);
+  color: #ffffff;
 }
 :focus-visible {
   outline: 3px solid var(--color-ink);
@@ -63,7 +97,7 @@ body {
 }
 input,
 textarea {
-  caret-color: var(--color-fail);
+  caret-color: var(--color-blue);
 }
 main > * {
   overflow-x: clip;
@@ -174,9 +208,26 @@ main :is(h1, h2, h3, p, li, dd, dt, a) {
   gap: 8px;
 }
 .m-toasts > div {
-  background: var(--color-ink);
-  color: var(--color-paper);
+  background: var(--color-navy);
+  color: #ffffff;
   padding: 0.7rem 1.1rem;
   font-size: 0.9375rem;
   font-weight: 600;
+}
+
+/* ---------- Between pages: the project's picture grows into its own page ---------- */
+::view-transition-group(.morph) {
+  animation-duration: 460ms;
+  animation-timing-function: var(--m-in-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 240ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
 }

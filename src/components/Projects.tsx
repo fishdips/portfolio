@@ -1,11 +1,14 @@
 import Image from "next/image";
 import Link from "next/link";
+import { ViewTransition } from "react";
 import { projects, type Project } from "@/content/profile";
 import { AercsStory } from "./AercsStory";
 import { Approval } from "./Approval";
 import { AreaResults } from "./bench/Results";
 import { Discbar } from "./Discbar";
 import { ExternalLink } from "./ExternalLink";
+import { StoreWindow } from "./StoreWindow";
+import { VaultDay } from "./VaultDay";
 
 const bySlug = Object.fromEntries(projects.map((p) => [p.slug, p]));
 
@@ -67,28 +70,35 @@ export function Projects() {
       </div>
       <AercsStory project={bySlug.aercs} />
 
-      <article id={vaulttech.slug} aria-labelledby="vaulttech-name" className="field vault" data-box="VaultTech">
-        <div className="vault-text">
-          <Name project={vaulttech} />
-          <p className="mt-5 max-w-lg text-lg" data-box="text">
-            {vaulttech.summary}
-          </p>
-          <Facts project={vaulttech} />
-          <Actions project={vaulttech} />
+      <article id={vaulttech.slug} aria-labelledby="vaulttech-name" className="field field-navy" data-box="VaultTech">
+        <div className="vault">
+          <div className="vault-text">
+            <Name project={vaulttech} />
+            <p className="mt-5 max-w-lg text-lg" data-box="text">
+              {vaulttech.summary}
+            </p>
+            <Facts project={vaulttech} />
+            <Actions project={vaulttech} />
+          </div>
+          <ViewTransition name={`picture-${vaulttech.slug}`} share="morph" default="none">
+            <div className="vault-shot" data-stop="VaultTech">
+              <Image
+                src={vaulttech.pictures[0].src}
+                width={vaulttech.pictures[0].width}
+                height={vaulttech.pictures[0].height}
+                alt={vaulttech.pictures[0].alt}
+                sizes="(width >= 64rem) 62vw, 100vw"
+                data-box="screenshot"
+              />
+            </div>
+          </ViewTransition>
         </div>
-        <figure className="vault-shot">
-          <Image
-            src={vaulttech.pictures[0].src}
-            width={vaulttech.pictures[0].width}
-            height={vaulttech.pictures[0].height}
-            alt={vaulttech.pictures[0].alt}
-            sizes="(width >= 64rem) 62vw, 100vw"
-            data-box="screenshot"
-          />
-        </figure>
+        <div className="wrap vault-try">
+          <VaultDay />
+        </div>
       </article>
 
-      <article id={discbar.slug} aria-labelledby="discbar-name" className="field disc-field" data-box="discbar">
+      <article id={discbar.slug} aria-labelledby="discbar-name" className="field field-sky" data-box="discbar">
         <div className="wrap disc-layout">
           <div>
             <Name project={discbar} />
@@ -99,31 +109,19 @@ export function Projects() {
             <Facts project={discbar} />
             <Actions project={discbar} />
           </div>
-          <Discbar />
+          <ViewTransition name={`picture-${discbar.slug}`} share="morph" default="none">
+            <Discbar />
+          </ViewTransition>
         </div>
       </article>
 
-      <article id={kape.slug} aria-labelledby="kape-kanto-name" className="field kape" data-box="Kapé Kanto">
-        <div className="wrap kape-layout">
-          <div className="kape-shots">
-            <Image
-              src={kape.pictures[0].src}
-              width={kape.pictures[0].width}
-              height={kape.pictures[0].height}
-              alt={kape.pictures[0].alt}
-              sizes="(width >= 64rem) 58vw, 92vw"
-              className="kape-wide"
-              data-box="screenshot"
-            />
-            <Image
-              src={kape.pictures[2].src}
-              width={kape.pictures[2].width}
-              height={kape.pictures[2].height}
-              alt={kape.pictures[2].alt}
-              sizes="(width >= 64rem) 16vw, 30vw"
-              className="kape-phone"
-            />
-          </div>
+      <article id={kape.slug} aria-labelledby="kape-kanto-name" className="field field-mist kape" data-box="Kapé Kanto">
+        <div className="wrap">
+          <ViewTransition name={`picture-${kape.slug}`} share="morph" default="none">
+            <div>
+              <StoreWindow alt={kape.pictures[0].alt} address="cubetech-store.vercel.app" />
+            </div>
+          </ViewTransition>
           <div className="kape-text">
             <Name project={kape} />
             <div>
@@ -148,9 +146,11 @@ export function Projects() {
           </p>
           <Actions project={gym} />
         </div>
-        <div data-box="table">
-          <Approval />
-        </div>
+        <ViewTransition name={`picture-${gym.slug}`} share="morph" default="none">
+          <div data-box="table" data-stop="Payments">
+            <Approval />
+          </div>
+        </ViewTransition>
       </article>
     </section>
   );

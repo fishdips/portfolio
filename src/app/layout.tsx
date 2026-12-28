@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Anybody, Mona_Sans } from "next/font/google";
+import { Anybody, Doto, Mona_Sans, Space_Mono } from "next/font/google";
 import { connection } from "next/server";
 import { TestBench } from "@/components/bench/Bench";
 import { SiteFooter } from "@/components/SiteFooter";
@@ -11,6 +11,9 @@ import "./globals.css";
 // Anybody comes with its width axis, because visitors can stretch the headline.
 const anybody = Anybody({ variable: "--font-anybody", subsets: ["latin"], axes: ["wdth"] });
 const mona = Mona_Sans({ variable: "--font-mona", subsets: ["latin"] });
+// The two faces discbar itself uses, for its copy on the page. Not worth holding anything up for.
+const spaceMono = Space_Mono({ variable: "--font-space-mono", subsets: ["latin"], weight: "400", preload: false });
+const doto = Doto({ variable: "--font-doto", subsets: ["latin"], weight: "900", preload: false });
 
 const title = `${profile.shortName}: software developer and tester`;
 const description =
@@ -34,7 +37,12 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   await connection();
 
   return (
-    <html lang="en" className={`${anybody.variable} ${mona.variable}`}>
+    // The attribute tells Next to jump, not glide, to the top of a new page.
+    <html
+      lang="en"
+      data-scroll-behavior="smooth"
+      className={`${anybody.variable} ${mona.variable} ${spaceMono.variable} ${doto.variable}`}
+    >
       <body className="min-h-dvh bg-paper text-ink">
         <a
           href="#main"

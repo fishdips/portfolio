@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, ViewTransition } from "react";
 import { aercsTests, type Project } from "@/content/profile";
 import { COLS, countAt, drawCases, drawScreen, LAST, ROWS, type CaseState } from "@/lib/scenes/aercs";
 import { ExternalLink } from "./ExternalLink";
@@ -57,7 +57,7 @@ export function AercsStory({ project }: { project: Project }) {
     };
 
     const tick = (now: number) => {
-      const dt = Math.min((now - last) / 1000, 0.05);
+      const dt = Math.min(Math.max((now - last) / 1000, 0), 0.05);
       last = now;
       const next = Math.abs(goal - at) < 0.002 ? goal : at + (goal - at) * (1 - Math.exp(-dt * 11));
       at = next;
@@ -104,18 +104,20 @@ export function AercsStory({ project }: { project: Project }) {
   return (
     <article id={project.slug} aria-labelledby="aercs-name" className="aercs wrap">
       <div className="aercs-stage">
-        <div className="aercs-screen">
-          {/* eslint-disable-next-line @next/next/no-img-element -- drawn onto the canvas piece by piece, so it needs its full size */}
-          <img
-            ref={pictureRef}
-            src={picture.src}
-            width={picture.width}
-            height={picture.height}
-            alt={picture.alt}
-            loading="lazy"
-          />
-          <canvas ref={screenRef} aria-hidden="true" />
-        </div>
+        <ViewTransition name={`picture-${project.slug}`} share="morph" default="none">
+          <div className="aercs-screen" data-stop="AERCS">
+            {/* eslint-disable-next-line @next/next/no-img-element -- drawn onto the canvas piece by piece, so it needs its full size */}
+            <img
+              ref={pictureRef}
+              src={picture.src}
+              width={picture.width}
+              height={picture.height}
+              alt={picture.alt}
+              loading="lazy"
+            />
+            <canvas ref={screenRef} aria-hidden="true" />
+          </div>
+        </ViewTransition>
         <div className="aercs-cases">
           <canvas ref={casesRef} aria-hidden="true" style={{ aspectRatio: `${COLS} / ${ROWS}` }} />
           <p
@@ -154,7 +156,7 @@ export function AercsStory({ project }: { project: Project }) {
           </h4>
           <p>
             A React front end and a Spring Boot API with sign-in, five user roles and user management, and a database on
-            Supabase. The team developed the system further from there.
+            Supabase. The team developed the system further, and this is how it looks today.
           </p>
         </li>
         <li>
