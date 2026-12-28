@@ -13,7 +13,7 @@ const securityHeaders = [
   // This site never needs these browser features.
   {
     key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()",
+    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=()",
   },
   // Always use HTTPS once a browser has visited the site (2 years).
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains; preload" },
