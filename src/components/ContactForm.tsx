@@ -4,6 +4,7 @@ import { useActionState, useEffect, useRef, useState } from "react";
 import { sendMessage } from "@/app/actions";
 import type { ContactField, ContactState } from "@/lib/contact-schema";
 import { shake } from "@/lib/motion";
+import { Mark } from "./bench/Mark";
 
 const fields: { name: ContactField; label: string; type: string; autoComplete: string; max: number }[] = [
   { name: "name", label: "Your name", type: "text", autoComplete: "name", max: 80 },
@@ -14,7 +15,7 @@ const fields: { name: ContactField; label: string; type: string; autoComplete: s
 const MIN_MESSAGE = 20;
 
 const input =
-  "w-full rounded-lg border border-line bg-card px-4 py-3 text-base outline-none transition-colors duration-[var(--m-fast)] focus:border-ink aria-[invalid=true]:border-fail";
+  "w-full border-2 border-ink bg-paper px-4 py-3 text-base outline-offset-2 transition-colors duration-[var(--m-fast)] focus:bg-content/30 aria-[invalid=true]:border-fail";
 
 export function ContactForm() {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendMessage, { status: "idle" });
@@ -46,15 +47,11 @@ export function ContactForm() {
 
   if (state.status === "sent") {
     return (
-      <div role="status" className="flex items-start gap-4 rounded-xl border border-line bg-card p-6">
-        <svg className="dot-tick shrink-0 text-pass" viewBox="0 0 9 7" width="54" height="42" aria-hidden="true">
-          {[3, 4, 5, 6, 5, 4, 3, 2, 1].map((y, x) => (
-            <circle key={x} cx={x + 0.5} cy={y - 0.5} r="0.42" style={{ "--i": x } as React.CSSProperties} />
-          ))}
-        </svg>
+      <div role="status" className="flex items-start gap-3 border-2 border-ink bg-padding p-6">
+        <Mark pass />
         <div>
-          <p className="font-semibold">Message sent.</p>
-          <p className="mt-1 text-muted">Thanks for reaching out. I&apos;ll reply to the email you gave.</p>
+          <p className="text-lg font-bold leading-tight">Message sent</p>
+          <p className="mt-2">Thanks for writing. I&apos;ll reply to the email address you gave.</p>
         </div>
       </div>
     );
@@ -68,7 +65,7 @@ export function ContactForm() {
     <form ref={formRef} action={submit} noValidate className="grid gap-5">
       {fields.map((f) => (
         <div key={f.name} className="grid gap-2">
-          <label htmlFor={`contact-${f.name}`} className="text-sm font-semibold">
+          <label htmlFor={`contact-${f.name}`} className="font-bold">
             {f.label}
           </label>
           <input
@@ -84,7 +81,7 @@ export function ContactForm() {
             className={input}
           />
           {errors[f.name] && (
-            <p id={`contact-${f.name}-error`} className="text-sm text-fail">
+            <p id={`contact-${f.name}-error`} className="text-[0.9375rem] font-semibold text-fail">
               {errors[f.name]}
             </p>
           )}
@@ -92,7 +89,7 @@ export function ContactForm() {
       ))}
 
       <div className="grid gap-2">
-        <label htmlFor="contact-message" className="text-sm font-semibold">
+        <label htmlFor="contact-message" className="font-bold">
           Message
         </label>
         <textarea
@@ -108,22 +105,15 @@ export function ContactForm() {
           className={`${input} resize-y`}
           onInput={(e) => setTyped(e.currentTarget.value.trim().length)}
         />
-        {/* One dot per character until the minimum is met. The hint below says the same in words. */}
-        <div aria-hidden="true" className="mt-1.5 flex gap-1">
-          {Array.from({ length: MIN_MESSAGE }, (_, i) => (
-            <i
-              key={i}
-              className={`size-1.5 rounded-full transition-colors duration-[var(--m-fast)] ${i < typed ? "bg-pass" : "bg-line"}`}
-            />
-          ))}
-        </div>
         {errors.message ? (
-          <p id="contact-message-error" className="text-sm text-fail">
+          <p id="contact-message-error" className="text-[0.9375rem] font-semibold text-fail">
             {errors.message}
           </p>
         ) : (
-          <p id="contact-message-hint" className="text-sm text-muted">
-            20 to 2,000 characters. Tell me about the role or project.
+          <p id="contact-message-hint" className="text-[0.9375rem] text-soft">
+            {typed > 0 && typed < MIN_MESSAGE
+              ? `${MIN_MESSAGE - typed} more ${typed === MIN_MESSAGE - 1 ? "character" : "characters"} to go.`
+              : "Tell me about the role or project, in 20 to 2,000 characters."}
           </p>
         )}
       </div>
@@ -135,7 +125,7 @@ export function ContactForm() {
       </div>
 
       {state.status === "error" && (
-        <p role="alert" className="rounded-lg border border-fail/40 bg-fail/5 px-4 py-3 text-sm text-fail">
+        <p role="alert" className="border-2 border-fail px-4 py-3 font-semibold text-fail">
           {state.message}
         </p>
       )}
@@ -145,18 +135,10 @@ export function ContactForm() {
           type="submit"
           disabled={pending}
           data-state={buttonState}
-          className="m-submit m-press rounded-full bg-ink px-7 py-3.5 font-semibold text-paper hover:bg-pass disabled:cursor-progress"
+          className="btn btn-solid m-submit disabled:cursor-progress"
         >
           <span data-for="idle">Send message</span>
-          <span data-for="busy">
-            Sending
-            <span className="dots-busy" aria-hidden="true">
-              {[0, 1, 2].map((i) => (
-                <i key={i} style={{ "--i": i } as React.CSSProperties} />
-              ))}
-            </span>
-          </span>
-          <span data-for="done">Sent</span>
+          <span data-for="busy">Sending…</span>
         </button>
       </div>
     </form>

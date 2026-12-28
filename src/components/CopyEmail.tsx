@@ -29,31 +29,31 @@ function flip(list: HTMLElement, change: () => void, duration = 240) {
 
 /** A short message in the corner that confirms an action (ui-motion "toast"). */
 function toast(list: HTMLElement, text: string, ms = 3000) {
-  const li = document.createElement("li");
-  li.textContent = text;
-  flip(list, () => list.append(li));
+  const item = document.createElement("div");
+  item.textContent = text;
+  flip(list, () => list.append(item));
   let timer = 0;
   const close = async () => {
     clearTimeout(timer);
-    if (!li.isConnected) return;
+    if (!item.isConnected) return;
     const x = reducedMotion() ? "none" : "translateX(24px)";
-    await li.animate(
+    await item.animate(
       { opacity: [1, 0], transform: ["none", x] },
       { duration: 160, easing: "ease-in", fill: "forwards" },
     ).finished;
-    flip(list, () => li.remove());
+    flip(list, () => item.remove());
   };
   const start = () => {
     timer = window.setTimeout(close, ms);
   };
-  li.addEventListener("pointerenter", () => clearTimeout(timer));
-  li.addEventListener("pointerleave", start);
+  item.addEventListener("pointerenter", () => clearTimeout(timer));
+  item.addEventListener("pointerleave", start);
   start();
 }
 
 /** The email as a mailto link, plus a button that copies it and says so. */
 export function CopyEmail({ email }: { email: string }) {
-  const toasts = useRef<HTMLOListElement>(null);
+  const toasts = useRef<HTMLDivElement>(null);
 
   const copy = async () => {
     if (!toasts.current) return;
@@ -66,18 +66,14 @@ export function CopyEmail({ email }: { email: string }) {
   };
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
-      <a href={`mailto:${email}`} className="font-semibold underline-offset-4 hover:text-pass hover:underline">
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      <a href={`mailto:${email}`} className="link text-lg">
         {email}
       </a>
-      <button
-        type="button"
-        onClick={copy}
-        className="m-press rounded-full border border-line px-3 py-1 font-mono text-xs text-muted hover:border-ink hover:text-ink"
-      >
-        Copy
+      <button type="button" onClick={copy} className="btn btn-line btn-small">
+        Copy email
       </button>
-      <ol ref={toasts} className="m-toasts" role="status" aria-live="polite" />
+      <div ref={toasts} className="m-toasts" role="status" />
     </div>
   );
 }

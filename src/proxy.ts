@@ -14,8 +14,9 @@ export function buildCsp(nonce: string, isDev: boolean): string {
     // React needs 'unsafe-eval' in development only, for error overlays.
     `script-src 'self' 'nonce-${nonce}' 'strict-dynamic'${isDev ? " 'unsafe-eval'" : ""}`,
     // <style> tags need the nonce. style="" attributes are allowed because the
-    // animations pass CSS variables (like --i) that way; they can't run code.
-    `style-src-elem 'self' 'nonce-${nonce}'${isDev ? " 'unsafe-inline'" : ""}`,
+    // page passes CSS values (like the headline's width) that way; they can't run code.
+    // (Development tools add their own <style> tags, and a nonce would switch 'unsafe-inline' off.)
+    isDev ? "style-src-elem 'self' 'unsafe-inline'" : `style-src-elem 'self' 'nonce-${nonce}'`,
     "style-src-attr 'unsafe-inline'",
     "img-src 'self' data:",
     "font-src 'self'",

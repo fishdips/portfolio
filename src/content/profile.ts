@@ -3,26 +3,28 @@
 // Privacy: no phone number in this file. The public email below is the one on the
 // resume; the contact form's inbox lives in the CONTACT_TO_EMAIL environment variable.
 
-import type { ShapeName } from "@/lib/dots/shapes";
+export const siteUrl = "https://jay-z-olimba.vercel.app";
 
 export const profile = {
   name: "Jay-Z Repuesto Olimba",
   shortName: "Jay-Z Olimba",
-  headline: "I build the app, then I try to break it.",
+  /** The headline ends with the words visitors can grab. */
+  headline: { start: "I build the app, then I try to", grab: "break it." },
   intro:
-    "Final-year IT student who builds Java and Spring Boot APIs, React web apps and ServiceNow workflows, and does QA testing: designing test cases, running them and tracking defects.",
+    "I'm a final-year IT student in Cebu, looking for an internship in software development, software testing or data analytics.",
   location: "Cebu, Philippines",
   email: "olimbajayz789@gmail.com",
   // Phone-free copy of the resume, served from public/.
   resume: "/Jay-Z-Olimba-Resume.pdf",
-  lookingFor: "Open to internships as a software developer, software test engineer or in data analytics.",
+  lookingFor:
+    "I graduate in June 2027 and I'm open to internships in software development, software testing and data analytics.",
   links: {
     github: "https://github.com/fishdips",
     linkedin: "https://linkedin.com/in/jay-z-repuesto-olimba-12448132b",
   },
 } as const;
 
-export type ProjectVisual = "test-run" | "layers" | "disc" | "tables";
+export type Picture = { src: string; width: number; height: number; alt: string; caption: string };
 
 export type Project = {
   slug: string;
@@ -31,18 +33,21 @@ export type Project = {
   kind: string;
   role: string;
   stack: string[];
-  /** One line for the card. */
+  /** One or two sentences, on the home page and at the top of the project page. */
   summary: string;
-  /** "About the project" paragraphs in the detail view. */
+  /** "What it does" on the project page. */
   about: string[];
-  /** "My role" paragraph in the detail view. */
+  /** "My part" on the project page. */
   myRole: string;
   points: string[];
-  /** Small diagram in the detail view. */
-  visual: ProjectVisual;
-  /** The picture the 162 dots form next to it. */
-  shape: ShapeName;
+  /** The field color, named after the inspector's boxes. */
+  color: "content" | "padding" | "margin" | "border";
+  links: { label: string; href: string }[];
+  pictures: Picture[];
 };
+
+/** The capstone's test results. Real totals; the list of individual cases is not published. */
+export const aercsTests = { total: 162, passedFirst: 153, failedFirst: 9 } as const;
 
 export const projects: Project[] = [
   {
@@ -60,47 +65,90 @@ export const projects: Project[] = [
       "External accreditors get view-only access that expires on its own. Five roles (System Administrator, Chairperson, Department Staff, Institutional Staff and Accreditor) each see only what they are allowed to, and a dashboard shows totals, missing details and access that is about to expire.",
     ],
     myRole:
-      "I designed the wireframes and built the MVP that the rest of the system grew from: the first React frontend and Spring Boot REST API, with sign-in, user roles and user management. I also set up the database and file storage on Supabase. As the team's software QA, I wrote the test cases for the Reference Evidence module and ran about half of the team's 162 test cases.",
-    points: [
-      "Designed the system's wireframes, then turned them into an interactive process-flow visualization of its workflows.",
-      "Built the MVP the team developed further: a React 19 frontend and a Spring Boot 3.2 (Java 17) REST API with JWT role-based login.",
-      "Set up the PostgreSQL database and file storage on Supabase, and prepared the backend for hosting on Render.",
-      "Ran about half of the team's 162 test cases: 153 passed in round one, and all 162 after retesting.",
-      "Validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
+      "I designed the wireframes and built the MVP that the rest of the system grew from: the first React frontend and Spring Boot REST API, with sign-in, user roles and user management. I set up the database and file storage on Supabase and prepared the backend for hosting on Render. I validated the MVP with a GQM / ISO 9241-11 framework and a role-based survey.",
+    points: [],
+    color: "content",
+    links: [{ label: "See the code", href: "https://github.com/fishdips/AERCS" }],
+    pictures: [
+      {
+        src: "/work/aercs-repository.webp",
+        width: 2000,
+        height: 1250,
+        alt: "The AERCS repository: a table of evidence files with their activity, office, accreditation area and type, and filters on the left.",
+        caption: "The repository, where staff search and reuse evidence. Sample data.",
+      },
+      {
+        src: "/work/aercs-dashboard.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The AERCS dashboard with totals for activities and evidence, the most referenced files, and activities with missing details.",
+        caption: "The dashboard points out missing details and access that is about to expire. Sample data.",
+      },
+      {
+        src: "/work/aercs-activity.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The first of three steps for adding evidence: a form with the activity's title, type, date, accreditation area and academic year.",
+        caption: "Adding evidence takes three steps, starting with the activity. Sample data.",
+      },
     ],
-    visual: "test-run",
-    shape: "folder",
   },
   {
     slug: "vaulttech",
     name: "VaultTech",
-    fullName: "Multi-Platform Credential Management System",
-    kind: "Solo full-stack project",
-    role: "Solo project",
-    stack: ["Spring Boot", "React", "Kotlin", "PostgreSQL"],
+    fullName: "Document vaults with an expiry date",
+    kind: "Solo project",
+    role: "Built all of it",
+    stack: ["Spring Boot", "Java 17", "React", "Kotlin", "PostgreSQL"],
     summary:
-      "One credential vault, three clients' worth of work: a single backend serving both a web app and an Android app.",
+      "A vault for important documents. Put PDFs in it, set a date and choose who inherits them. When the date comes, the server emails them the files.",
     about: [
-      "VaultTech is a credential manager: one secure place to keep account credentials, usable from a web browser and from an Android phone.",
-      "It is built in three layers that share one database: a Spring Boot backend, a React web client and a Kotlin Android app, all backed by Supabase PostgreSQL. Both clients talk to the same API, so the rules live in one place.",
+      "VaultTech keeps important PDFs, such as insurance papers or a land title, in vaults that each have their own password and expiry date. You add trusted contacts and choose which of them inherits each vault.",
+      "Every night the server looks for vaults that have expired, emails their PDFs to the people chosen, and then deletes the vault. You can also release a vault yourself at any time.",
+      "A React web app and a Kotlin Android app use the same Spring Boot API, so the rules live in one place. The data is in a PostgreSQL database on Supabase.",
     ],
     myRole:
-      "I built all of it on my own: the Spring Boot backend, the React web client, the Kotlin Android app and the database, plus the architecture, activity and use-case diagrams and the technical presentation.",
+      "I built all of it on my own: the Spring Boot backend, the React web app, the Kotlin Android app and the database, plus the architecture, activity and use-case diagrams and the technical presentation.",
     points: [
-      "Built all three layers myself: one Spring Boot backend serving both a React web client and a Kotlin Android app.",
-      "All three layers share a Supabase PostgreSQL database.",
+      "Built one Spring Boot API that serves both a React web app and a Kotlin Android app.",
+      "Wrote the nightly job that finds expired vaults and emails their documents to the chosen contacts.",
+      "Added sign-up and login with BCrypt-hashed passwords and JWT, plus Google sign-in on the web.",
+      "Built an admin page with totals, users and a way to release a vault by hand.",
       "Designed the architecture, activity and use-case diagrams, and presented the full technical design.",
     ],
-    visual: "layers",
-    shape: "clients",
+    color: "padding",
+    links: [],
+    pictures: [
+      {
+        src: "/work/vaulttech-vaults.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The VaultTech web app showing six document vaults, each with its expiry date and a bar for the days left.",
+        caption: "Each vault counts down to its date. Sample data.",
+      },
+      {
+        src: "/work/vaulttech-contents.webp",
+        width: 1600,
+        height: 1000,
+        alt: "An open vault called Family documents with four PDF files in it.",
+        caption: "An open vault. Sample data.",
+      },
+      {
+        src: "/work/vaulttech-manage.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The window for managing a vault, with its expiry date and the list of people who inherit it.",
+        caption: "Choosing the date and who inherits the documents. Sample data.",
+      },
+    ],
   },
   {
     slug: "discbar",
     name: "discbar",
     fullName: "discbar · Spotify controller for the Linux desktop",
     kind: "Personal project",
-    role: "Solo project",
-    stack: ["C++20", "Qt 6 / QML", "LayerShellQt", "Spotify Web API", "PipeWire", "CMake"],
+    role: "Designed and built all of it",
+    stack: ["C++20", "Qt 6 / QML", "LayerShellQt", "Spotify Web API", "PipeWire", "CMake"],
     summary:
       "A tiny Spotify controller that floats on my desktop: the cover art spins as a picture disc while music plays.",
     about: [
@@ -108,16 +156,68 @@ export const projects: Project[] = [
       "It is a remote control, not a player: the audio comes from the Spotify desktop app, and discbar controls it through Spotify's official Web API. It sits on a Wayland layer-shell surface, so tiling window managers never move it or push other windows around.",
     ],
     myRole:
-      "I designed and built it on my own, and use it every day: the Qt 6 / QML interface, the C++ code that talks to Spotify, the lyrics and the visualizer, and the CMake install.",
+      "I designed and built it on my own, and use it every day: the Qt 6 / QML interface, the C++ code that talks to Spotify, the lyrics and the visualizer, and the CMake install.",
     points: [
-      "Built with Qt 6 / QML and C++ on a Wayland layer-shell surface, so tiling window managers leave it alone.",
+      "Built with Qt 6 / QML and C++ on a Wayland layer-shell surface, so tiling window managers leave it alone.",
       "Controls the Spotify desktop app through the official Web API: play, pause, skip, seek, volume and shuffle.",
       "Browses saved albums and playlists, with search, and shows synced lyrics that follow the song line by line.",
-      "Grows into a 32-band audio visualizer while music plays, fed from PipeWire / PulseAudio.",
+      "Grows into a 32-band audio visualizer while music plays, fed from PipeWire / PulseAudio.",
       "Fixed a bug where QML objects reached C++ as QJSValue and every play request was sent without its body.",
     ],
-    visual: "disc",
-    shape: "record",
+    color: "margin",
+    links: [],
+    pictures: [],
+  },
+  {
+    slug: "kape-kanto",
+    name: "Kapé Kanto",
+    fullName: "Online store and admin for a made-up coffee shop",
+    kind: "Internship assessment",
+    role: "Planned it, set the requirements and made the decisions",
+    stack: ["Next.js 16", "TypeScript", "Tailwind CSS 4", "Prisma", "Supabase"],
+    summary:
+      "An online store for a coffee shop that doesn't exist, with a working checkout and an admin side. You can visit it now.",
+    about: [
+      "Kapé Kanto is a demo store made for the CubeTech Innovations web development intern assessment. The shop, its products and its customers are fictional.",
+      "Customers can search, filter and sort products, fill a cart and check out as a guest. The admin side manages products, categories, customers and orders.",
+      "When someone orders, the server checks price and stock again and saves everything in one step. In a test with 6 items in stock, three orders for 3 at the same moment gave two orders and one refusal.",
+    ],
+    myRole:
+      "I planned the store, set the requirements and made the decisions. An AI coding assistant wrote most of the code and tests; the README explains how that worked.",
+    points: [
+      "Planned the customer store and the admin side as one system with one database.",
+      "Checkout checks price and stock on the server, so two people can't buy the last item.",
+      "Cancelling an order returns its stock exactly once.",
+      "Only admins can open admin pages, and sign-in and checkout are limited to 5 tries per 15 minutes.",
+    ],
+    color: "border",
+    links: [
+      { label: "Visit the store", href: "https://cubetech-store.vercel.app" },
+      { label: "See the code", href: "https://github.com/fishdips/cubetech-store" },
+    ],
+    pictures: [
+      {
+        src: "/work/kape-home.webp",
+        width: 1600,
+        height: 1000,
+        alt: "The Kapé Kanto home page, styled like a corner store: a yellow sign, hanging category tags and four products on a shelf.",
+        caption: "The front page, styled like a corner store.",
+      },
+      {
+        src: "/work/kape-catalogue.webp",
+        width: 1600,
+        height: 1000,
+        alt: "All 13 products, with a search box and menus for category and sorting.",
+        caption: "All products, with search, categories and sorting.",
+      },
+      {
+        src: "/work/kape-phone.webp",
+        width: 780,
+        height: 1688,
+        alt: "The Kapé Kanto home page on a phone.",
+        caption: "The same store on a phone.",
+      },
+    ],
   },
   {
     slug: "gym-management",
@@ -138,47 +238,35 @@ export const projects: Project[] = [
       "Built the manager approval flow for transactions.",
       "Worked through ServiceNow developer labs: Business Rules, Client Scripts, Database Views, Update Sets, and a dashboard with scheduled PDF export.",
     ],
-    visual: "tables",
-    shape: "barbell",
+    color: "content",
+    links: [],
+    pictures: [],
   },
 ];
 
-export type SkillGroup = { id: string; label: string; items: string[] };
+/** `in` lists the projects (by slug) that really use the skill. */
+export type Skill = { name: string; in: string[] };
 
-export const skillGroups: SkillGroup[] = [
-  { id: "languages", label: "Languages", items: ["Java", "Kotlin", "JavaScript", "SQL", "C", "C++"] },
-  {
-    id: "frameworks",
-    label: "Frameworks & platforms",
-    items: ["Spring Boot", "React", "REST APIs", "ServiceNow", "PostgreSQL", "MySQL", "Supabase"],
-  },
-  {
-    id: "cloud",
-    label: "Cloud",
-    items: ["AWS RDS", "AWS Auto Scaling", "AWS Elastic Load Balancing", "AWS Secrets Manager", "Supabase", "Render"],
-  },
-  {
-    id: "testing",
-    label: "Testing & QA",
-    items: [
-      "Test case design and execution",
-      "Test management",
-      "Defect tracking",
-      "Testiny",
-      "Bugasura",
-      "GQM / ISO 9241-11 evaluation",
-    ],
-  },
-  {
-    id: "security",
-    label: "Security & systems",
-    items: ["Linux (Arch-based, CLI, pacman/paru)", "Windows", "VirtualBox", "Kali Linux", "Metasploit"],
-  },
-  {
-    id: "tools",
-    label: "Tools & data",
-    items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code", "draw.io", "Excel", "Data cleaning and reporting"],
-  },
+export const skills: Skill[] = [
+  { name: "Java and Spring Boot", in: ["aercs", "vaulttech"] },
+  { name: "React", in: ["aercs", "vaulttech", "kape-kanto"] },
+  { name: "JavaScript", in: ["aercs", "vaulttech", "gym-management"] },
+  { name: "Kotlin", in: ["vaulttech"] },
+  { name: "C++", in: ["discbar"] },
+  { name: "REST APIs", in: ["aercs", "vaulttech", "discbar"] },
+  { name: "PostgreSQL and Supabase", in: ["aercs", "vaulttech", "kape-kanto"] },
+  { name: "ServiceNow", in: ["gym-management"] },
+  { name: "Test case design and execution", in: ["aercs"] },
+  { name: "Usability evaluation (GQM, ISO 9241-11)", in: ["aercs"] },
+];
+
+/** Skills without a project on this page, so nothing looks more proven than it is. */
+export const otherSkills: { label: string; items: string[] }[] = [
+  { label: "Testing", items: ["Test management", "Defect tracking", "Testiny", "Bugasura"] },
+  { label: "Cloud", items: ["AWS RDS", "Auto Scaling", "Elastic Load Balancing", "Secrets Manager", "Render"] },
+  { label: "Languages and data", items: ["C", "SQL", "MySQL", "Excel", "Data cleaning and reporting"] },
+  { label: "Systems and security", items: ["Linux", "Windows", "VirtualBox", "Kali Linux", "Metasploit"] },
+  { label: "Tools", items: ["Git", "GitHub", "IntelliJ IDEA", "VS Code", "draw.io"] },
 ];
 
 export type Certification = { name: string; issuer: string; url: string };

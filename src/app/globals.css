@@ -1,25 +1,32 @@
 @import "tailwindcss";
+@import "./bench.css";
+@import "./scenes.css";
 
-/* ---------- Design tokens ---------- */
+/* ---------- Design tokens ----------
+   The four fields are the colors a browser's inspector paints over a page:
+   content blue, padding green, border yellow and margin orange. */
 @theme {
-  --color-paper: #f4f2ec;
-  --color-card: #fbfaf6;
-  --color-ink: #141518;
-  --color-muted: #5b5e66;
-  --color-line: #d8d4ca;
-  --color-pass: #0d6b4b; /* the one accent: a passing test */
-  --color-pass-soft: #dcebe2;
-  --color-fail: #b3261e;
-  --font-sans: var(--font-archivo), ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains), ui-monospace, monospace;
+  --color-paper: #ffffff;
+  --color-ink: #0f1420;
+  --color-soft: #3d4657; /* secondary text: 4.5 to 1 or better on every field */
+  --color-content: #a9d1f7;
+  --color-padding: #93cf86;
+  --color-border: #ffe07a;
+  --color-margin: #f7ab57;
+  --color-pass: #0b5a35;
+  --color-fail: #c4200f;
+  --font-sans: var(--font-mona), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-anybody), var(--font-mona), sans-serif;
 }
 
-/* ---------- Motion tokens ---------- */
 :root {
+  --gutter: clamp(min(1rem, 5vw), 4vw, 3.5rem);
+  /* ---------- Motion tokens ---------- */
   --m-out: cubic-bezier(0.22, 1, 0.36, 1);
   --m-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --m-fast: 120ms;
   --m-base: 200ms;
+  --m-slow: 360ms;
   --m-move: 1;
 }
 @media (prefers-reduced-motion: reduce) {
@@ -37,41 +44,100 @@
 html {
   background: var(--color-paper);
   color: var(--color-ink);
-  scroll-padding-top: 4.5rem;
+  scroll-padding-top: 5rem;
+  scrollbar-color: var(--color-ink) var(--color-content);
 }
 body {
   font-family: var(--font-sans);
+  font-size: 1.0625rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
 }
 ::selection {
-  background: var(--color-pass);
-  color: var(--color-paper);
+  background: var(--color-ink);
+  color: var(--color-border);
 }
 :focus-visible {
-  outline: 2px solid var(--color-pass);
+  outline: 3px solid var(--color-ink);
   outline-offset: 3px;
-  border-radius: 4px;
 }
-.display {
-  font-stretch: 112%;
-  letter-spacing: -0.035em;
-  line-height: 0.95;
+input,
+textarea {
+  caret-color: var(--color-fail);
 }
-.label {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--color-muted);
+main > * {
+  overflow-x: clip;
+}
+:is(p, li, dd) {
+  text-wrap: pretty;
+}
+/* Enlarged text on a small screen wraps inside its column instead of pushing it off the side. */
+main :is(.grid, .gym) > * {
+  min-width: 0;
+}
+main :is(h1, h2, h3, p, li, dd, dt, a) {
+  overflow-wrap: anywhere;
 }
 
-/* ---------- Press ---------- */
-.m-press {
+.display {
+  font-family: var(--font-display);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 0.98;
+  text-wrap: balance;
+}
+.h-section {
+  font-size: clamp(min(2.25rem, 11.25vw), 5.4vw, 4.75rem);
+}
+.wrap {
+  width: min(100%, 90rem);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+}
+.link {
+  font-weight: 650;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+.link:hover {
+  text-decoration-thickness: 4px;
+}
+
+/* ---------- Buttons ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  min-height: 3.25rem;
+  padding: 0.75rem 1.5rem;
+  border: 2px solid var(--color-ink);
+  font-weight: 700;
+  line-height: 1.2;
   transition:
     transform var(--m-fast) var(--m-out),
-    background-color var(--m-fast) var(--m-out);
+    background-color var(--m-fast) var(--m-out),
+    color var(--m-fast) var(--m-out);
 }
-.m-press:active:not(:disabled) {
+.btn-solid {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-solid:hover {
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.btn-line:hover {
+  background: var(--color-ink);
+  color: var(--color-paper);
+}
+.btn-small {
+  min-height: 2.75rem;
+  padding: 0.5rem 1.1rem;
+  font-size: 0.9375rem;
+}
+.btn:active:not(:disabled) {
   transform: scale(calc(1 - 0.03 * var(--m-move)));
 }
 
@@ -92,205 +158,25 @@ body {
     visibility var(--m-base);
 }
 .m-submit[data-state="idle"] > [data-for="idle"],
-.m-submit[data-state="busy"] > [data-for="busy"],
-.m-submit[data-state="done"] > [data-for="done"] {
+.m-submit[data-state="busy"] > [data-for="busy"] {
   opacity: 1;
   visibility: visible;
   transform: none;
 }
 
-/* ---------- Dialog (project detail) ---------- */
-.m-dialog,
-.m-dialog::backdrop {
-  transition:
-    opacity var(--m-base) var(--m-out),
-    transform var(--m-base) var(--m-out),
-    display var(--m-base) allow-discrete,
-    overlay var(--m-base) allow-discrete;
-}
-.m-dialog {
-  opacity: 0;
-  transform: translateY(calc(10px * var(--m-move))) scale(calc(1 - 0.02 * var(--m-move)));
-}
-.m-dialog::backdrop {
-  opacity: 0;
-  background: rgb(20 21 24 / 0.5);
-}
-.m-dialog[open],
-.m-dialog[open]::backdrop {
-  opacity: 1;
-  transform: none;
-}
-@starting-style {
-  .m-dialog[open] {
-    opacity: 0;
-    transform: translateY(calc(10px * var(--m-move))) scale(calc(1 - 0.02 * var(--m-move)));
-  }
-  .m-dialog[open]::backdrop {
-    opacity: 0;
-  }
-}
 /* ---------- Toast ---------- */
 .m-toasts {
   position: fixed;
-  right: 16px;
-  bottom: 16px;
-  z-index: 50;
+  left: 1rem;
+  bottom: 1rem;
+  z-index: 60;
   display: grid;
   gap: 8px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
 }
-.m-toasts > li {
-  border-radius: 999px;
+.m-toasts > div {
   background: var(--color-ink);
   color: var(--color-paper);
-  padding: 10px 18px;
-  font-size: 0.875rem;
-  box-shadow: 0 10px 24px rgb(20 21 24 / 0.2);
-}
-
-/* ---------- The hero's test sheet (static version, before the script draws it) ---------- */
-.test-sheet path {
-  fill: none;
-  stroke: var(--color-line);
-  stroke-width: 0.58;
-  stroke-linecap: round;
-}
-@media (scripting: none) {
-  .test-sheet path {
-    stroke: var(--color-pass);
-    stroke-width: 0.72;
-  }
-}
-
-/* ---------- Projects: text scrolls, the 162 dots stay pinned beside it ---------- */
-/* Links land with the project right under the 4rem header (html already adds 4.5rem). */
-.project-step {
-  scroll-margin-top: -0.5rem;
-}
-.project-figure,
-.dot-stage {
-  height: 38svh;
-}
-.dot-stage {
-  background: var(--color-paper);
-  padding-block: 1rem;
-}
-.project-figure {
-  padding-block: 1rem;
-}
-/* Tabbing to a button must not leave it hidden behind the pinned dots. */
-.project-more {
-  scroll-margin-block: calc(38svh + 1.5rem) 2rem;
-}
-@media (width >= 64rem) {
-  .project-step {
-    display: grid;
-    grid-template-columns: 1.1fr 1fr;
-    align-items: center;
-    gap: 4rem;
-    min-height: calc(100svh - 4rem);
-  }
-  .project-figure,
-  .dot-stage {
-    height: calc(100svh - 4rem);
-    padding-block: 3rem;
-  }
-  .dot-stage {
-    width: calc((100% - 4rem) * 1.1 / 2.1);
-    background: none;
-  }
-  .project-more {
-    scroll-margin-block: 2rem;
-  }
-}
-
-/* ---------- Skill tabs: a row of dots lights up on its way to the chosen tab ---------- */
-@property --from {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-@property --to {
-  syntax: "<length>";
-  inherits: false;
-  initial-value: 0px;
-}
-.dot-tabs {
-  position: relative;
-  padding-bottom: 8px;
-}
-.dot-tabs::after,
-.dot-tab-line {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 4px;
-  background: radial-gradient(circle at center, var(--dot, var(--color-line)) 1.75px, transparent 2.1px) 0 0 / 8px 4px
-    repeat-x;
-}
-.dot-tab-line {
-  --dot: var(--color-pass);
-  z-index: 1;
-  clip-path: inset(0 calc(100% - var(--to)) 0 var(--from));
-  transition:
-    --from 420ms var(--m-in-out),
-    --to 420ms var(--m-in-out);
-}
-/* The end in front leaves first, so the row stretches out and then catches up. */
-.dot-tab-line[data-toward="right"] {
-  transition-duration: 420ms, 200ms;
-}
-.dot-tab-line[data-toward="left"] {
-  transition-duration: 200ms, 420ms;
-}
-
-/* ---------- Sending: three dots take turns ---------- */
-.dots-busy {
-  display: inline-flex;
-  gap: 4px;
-  margin-left: 8px;
-}
-.dots-busy i {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: dot-turn 900ms steps(1) infinite;
-  animation-delay: calc(var(--i) * 300ms - 900ms);
-}
-@keyframes dot-turn {
-  0% {
-    opacity: 1;
-  }
-  34% {
-    opacity: 0.3;
-  }
-}
-
-/* ---------- Sent: a tick lands dot by dot ---------- */
-.dot-tick circle {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: dot-land var(--m-base) var(--m-out) both;
-  animation-delay: calc(var(--i) * 45ms);
-}
-@keyframes dot-land {
-  from {
-    opacity: 0;
-    transform: translateY(-140%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .dot-tab-line {
-    transition: none;
-  }
-  .dots-busy i,
-  .dot-tick circle {
-    animation: none;
-  }
+  padding: 0.7rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 600;
 }
